@@ -18,7 +18,7 @@ export const leadStatus = v.union(
   v.literal(LEAD_STATUSES[7]),
 );
 
-export const leadSource = v.union(v.literal("intake"), v.literal("contact"));
+export const leadSource = v.union(v.literal("intake"), v.literal("contact"), v.literal("audit"));
 
 export const leadTemperature = v.union(v.literal("warm"), v.literal("cool"));
 
@@ -248,6 +248,7 @@ export default defineSchema({
     statusChangedAt: v.number(),
   })
     .index("by_email", ["email"])
+    .index("by_email_and_source_and_website", ["email", "source", "website"])
     .index("by_status", ["status"])
     .index("by_source", ["source"])
     .index("by_createdAt", ["createdAt"]),

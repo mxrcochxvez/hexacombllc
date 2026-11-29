@@ -1,5 +1,6 @@
 "use client";
 
+import type { Doc } from "@/lib/convex";
 import Link from "next/link";
 import type { UtmAttribution } from "@/lib/utm";
 import { useRouter } from "next/navigation";
@@ -22,7 +23,7 @@ type LeadDetail = {
   website?: string;
   status: LeadStatus;
   temperature: "warm" | "cool";
-  source: "intake" | "contact";
+  source: Doc<"leads">["source"];
   attribution?: UtmAttribution;
   industry?: string;
   goal?: string;

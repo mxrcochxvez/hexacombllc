@@ -1,5 +1,6 @@
 "use client";
 
+import type { Doc } from "@/lib/convex";
 import Link from "next/link";
 import type { UtmAttribution } from "@/lib/utm";
 import {
@@ -14,7 +15,7 @@ export type DashboardLeadRow = {
   email: string;
   status: LeadStatus;
   temperature: "warm" | "cool";
-  source: "intake" | "contact";
+  source: Doc<"leads">["source"];
   attribution?: UtmAttribution;
   business?: string;
   createdAt: number;

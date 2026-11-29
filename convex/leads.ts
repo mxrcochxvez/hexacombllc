@@ -51,12 +51,24 @@ export const create = mutation({
     const now = Date.now();
     const temperature = args.source === "intake" ? "warm" : "cool";
 
+    const email = args.email.trim().toLowerCase();
+    const website = optionalTrimmed(args.website);
+    if (args.source === "audit" && website) {
+      const previous = await ctx.db.query("leads")
+        .withIndex("by_email_and_source_and_website", q => q.eq("email", email).eq("source", "audit").eq("website", website))
+        .first();
+      if (previous) {
+        await ctx.db.patch("leads", previous._id, { message: optionalTrimmed(args.message), updatedAt: now });
+        return previous._id;
+      }
+    }
+
     return await ctx.db.insert("leads", {
       name: args.name.trim(),
-      email: args.email.trim().toLowerCase(),
+      email,
       phone: optionalTrimmed(args.phone),
       business: optionalTrimmed(args.business),
-      website: optionalTrimmed(args.website),
+      website,
       source: args.source,
       attribution: args.attribution,
       temperature,

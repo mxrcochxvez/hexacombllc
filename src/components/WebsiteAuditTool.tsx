@@ -1,15 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useState } from "react";
+import AuditWalkthrough from "./AuditWalkthrough";
+import AuditEmailDialog from "./AuditEmailDialog";
+import "./website-audit.css";
+import { sectionTitles, type AuditPriority, type AuditCheck } from "@/lib/audit-action-plan";
+import type { InquiryReview } from "@/lib/audit-inquiry";
 import { track } from "@/lib/analytics";
 
-type AuditStatus = "good" | "warning" | "bad";
-
-interface AuditCheck {
-  label: string;
-  status: AuditStatus;
-  message: string;
-}
+type AuditStatus = AuditCheck["status"];
 
 interface AuditSection {
   score: number;
@@ -17,18 +16,11 @@ interface AuditSection {
   checks: AuditCheck[];
 }
 
-interface Priority {
-  title: string;
-  why: string;
-  ifYouWait: string;
-  owner: "you" | "hexacomb";
-}
-
 interface AuditResult {
   url: string;
   finalUrl: string;
   scannedAt: string;
-  overall: number;
+  overall: number | null;
   headline: string;
   preview: {
     title: string;
@@ -37,32 +29,25 @@ interface AuditResult {
     siteName: string;
     href: string;
   };
-  priorities: Priority[];
+  priorities: AuditPriority[];
   shareText: string;
+  ownerTest: string | null;
+  inquiry: InquiryReview | null;
+  emailTicket: string | null;
+  snapshot: string | null;
   recommendations?: string[];
   sections: {
+    journey: AuditSection;
     seo: AuditSection;
     speed: AuditSection;
     issues: AuditSection;
   };
 }
 
-const sectionCopy = {
-  seo: "Can customers find you?",
-  speed: "Does it feel late?",
-  issues: "Would they trust it?",
-} as const;
-
 function statusWord(status: AuditStatus) {
   if (status === "good") return "Clear";
   if (status === "warning") return "Watch";
   return "Fix";
-}
-
-function scoreTone(score: number): AuditStatus {
-  if (score >= 80) return "good";
-  if (score >= 55) return "warning";
-  return "bad";
 }
 
 function statusClass(status: AuditStatus) {
@@ -74,34 +59,57 @@ export default function WebsiteAuditTool() {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [error, setError] = useState("");
   const [result, setResult] = useState<AuditResult | null>(null);
-  const [copied, setCopied] = useState(false);
-  const resultsRef = useRef<HTMLElement>(null);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "manual">("idle");
+  const [walked, setWalked] = useState(false);
+  const finishWalkthrough = useCallback(() => setWalked(true), []);
+  const showReport = status === "success" && walked;
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setStatus("loading");
     setError("");
     setResult(null);
-    setCopied(false);
+    setCopyState("idle");
+    setWalked(false);
     track("website_audit_submit", { hasUrl: !!url.trim() });
 
     try {
       const response = await fetch("/api/audit", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Accept: "application/x-ndjson" },
         body: JSON.stringify({ url }),
       });
-      const data = (await response.json()) as AuditResult & { error?: string };
-
       if (!response.ok) {
+        const data = await response.json() as { error?: string };
         throw new Error(data.error || "We could not audit that site.");
       }
-
-      setResult(data as AuditResult);
+      if (!response.body) throw new Error("The report could not be loaded.");
+      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+      let buffer = "";
+      let audit: AuditResult | null = null;
+      let complete = false;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += value;
+        let newline: number;
+        while ((newline = buffer.indexOf("\n")) !== -1) {
+          const part = JSON.parse(buffer.slice(0, newline));
+          buffer = buffer.slice(newline + 1);
+          if (!audit) {
+            audit = part as AuditResult;
+            setResult(audit);
+          } else {
+            setResult({ ...audit, ...part });
+            complete = true;
+          }
+        }
+      }
+      if (!audit || !complete) throw new Error("The connection ended early. Please run the audit again.");
       setStatus("success");
-      track("website_audit_success", { overall: (data as AuditResult).overall });
-      setTimeout(() => resultsRef.current?.focus(), 100);
+      track("website_audit_success", { overall: audit.overall });
     } catch (err) {
+      setResult(null);
       setStatus("error");
       setError(err instanceof Error ? err.message : "We could not audit that site.");
       track("website_audit_error", {
@@ -114,10 +122,10 @@ export default function WebsiteAuditTool() {
     if (!result?.shareText) return;
     try {
       await navigator.clipboard.writeText(result.shareText);
-      setCopied(true);
+      setCopyState("copied");
       track("website_audit_copy_brief");
     } catch {
-      setCopied(false);
+      setCopyState("manual");
     }
   }
 
@@ -135,7 +143,7 @@ export default function WebsiteAuditTool() {
             placeholder="https://yourbusiness.com"
             value={url}
             onChange={(event) => setUrl(event.currentTarget.value)}
-            disabled={status === "loading"}
+            disabled={status === "loading" || (!!result && !walked)}
             required
             aria-required="true"
             aria-describedby="audit-url-hint"
@@ -143,7 +151,7 @@ export default function WebsiteAuditTool() {
           <button
             type="submit"
             className="hobro-deck-btn hobro-deck-btn-solid"
-            disabled={status === "loading"}
+            disabled={status === "loading" || (!!result && !walked)}
             aria-busy={status === "loading" || undefined}
           >
             {status === "loading" ? "Reading the page…" : "Check my website"}
@@ -157,35 +165,96 @@ export default function WebsiteAuditTool() {
         ) : null}
       </form>
 
-      {status === "loading" ? (
+      {status === "loading" && !result ? (
         <div className="hobro-audit-loading" role="status" aria-live="polite" aria-busy="true">
           <p>Checking the page a customer sees first…</p>
         </div>
       ) : null}
 
-      {result ? (
+      {result && <div className="audit-tour-wrap">
+        <AuditWalkthrough finished={walked} snapshot={result.snapshot} host={result.preview.displayUrl} onFinish={finishWalkthrough} />
+        {!walked && <button className="audit-email-dismiss" type="button" onClick={finishWalkthrough}>Skip walkthrough</button>}
+        {walked && status === "loading" && <p role="status">Finishing your report…</p>}
+      </div>}
+
+      {result && showReport ? (
         <section
-          ref={resultsRef}
           className="hobro-audit-report"
           aria-labelledby="audit-results-heading"
           tabIndex={-1}
         >
-          <header className="hobro-audit-verdict" data-status={scoreTone(result.overall)}>
-            <p className="hobro-kicker">First look</p>
-            <p className="hobro-audit-mark" aria-hidden="true">
-              {result.overall}
-            </p>
-            <h2 id="audit-results-heading">{result.headline}</h2>
-            <p>
-              First page at {result.preview.displayUrl}. Not a crawl of the whole site.
-              <span className="sr-only"> First look: {result.overall} of 100.</span>
-            </p>
+          <header className="audit-report-heading">
+            <div>
+              <p className="audit-eyebrow">Your results · {new Date(result.scannedAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</p>
+              <h2 id="audit-results-heading" tabIndex={-1}>Website audit report</h2>
+              <p className="audit-address">{result.finalUrl}</p>
+            </div>
           </header>
 
-          <div className="hobro-audit-brief">
+          <nav className="audit-section-links" aria-label="Report sections">
+            {result.inquiry && <a href="#audit-inquiry">Customer inquiry</a>}
+            {(!result.inquiry || result.priorities.length > 0) && <a href="#audit-plan">Action plan</a>}
+            <a href="#audit-developer">Developer brief</a>
+            {result.overall !== null && <a href="#audit-findings">Detailed findings</a>}
+          </nav>
+
+          {result.inquiry && <section id="audit-inquiry" className="audit-report-section audit-inquiry" aria-labelledby="audit-inquiry-title">
+            <p className="audit-eyebrow">Customer inquiry</p>
+            <h2 id="audit-inquiry-title">{result.inquiry.title}</h2>
+            <p className="audit-inquiry-path">{result.inquiry.path}</p>
+            <p>{result.inquiry.evidence}</p>
+            <h3>What I’d do</h3>
+            <p>{result.inquiry.decision}</p>
+            <h3>How to tell if it helps</h3>
+            <p>{result.inquiry.measure}</p>
+          </section>}
+
+          {(!result.inquiry || result.priorities.length > 0) && <section id="audit-plan" className="audit-report-section" aria-labelledby="audit-plan-title">
+            <h2 id="audit-plan-title">{result.inquiry ? "Other fixes to consider" : "What to do first"}</h2>
+            {result.priorities.length ? <ol className="audit-tasks">
+              {result.priorities.map(item => (
+                <li key={item.title}>
+                  <h3>{item.title}</h3>
+                  <p>{item.impact}</p>
+                  <dl>
+                    <dt>What we found</dt><dd>{item.evidence}</dd>
+                    <dt>Ask your developer</dt><dd>{item.request}</dd>
+                    <dt>How to check it</dt><dd>{item.verify}</dd>
+                  </dl>
+                </li>
+              ))}
+            </ol> : <p>{result.headline}.</p>}
+            {result.ownerTest && <aside className="audit-owner-test">
+              <h3>Try it on your phone</h3>
+              <p>{result.ownerTest}</p>
+            </aside>}
+          </section>}
+
+          <section id="audit-developer" className="audit-handoff audit-report-section" aria-labelledby="audit-developer-title">
+            <h2 id="audit-developer-title">A message for your web developer</h2>
+            <p>Send the page address, findings, and checks to the person who maintains your site.</p>
+            <div className="audit-handoff-actions">
+              <button type="button" className="hobro-deck-btn hobro-deck-btn-solid" onClick={() => void copyBrief()}>
+                {copyState === "copied" ? "Brief copied" : "Copy developer brief"}
+              </button>
+              <AuditEmailDialog ticket={result.emailTicket} host={result.preview.displayUrl} finding={result.inquiry?.evidence ?? result.priorities[0]?.evidence} />
+            </div>
+            {copyState === "manual" ? <label className="audit-manual-copy">
+              Select the brief below and copy it
+              <textarea readOnly value={result.shareText} onFocus={e => e.currentTarget.select()} />
+            </label> : <details className="audit-brief-preview">
+              <summary>Read the message</summary>
+              <p>{result.shareText}</p>
+            </details>}
+            <span role="status" className="sr-only">{copyState === "copied" ? "Developer brief copied to clipboard." : ""}</span>
+          </section>
+
+          {result.overall !== null && <section id="audit-findings" className="audit-report-section" aria-labelledby="audit-findings-title">
+            <h2 id="audit-findings-title">Detailed findings</h2>
+            <p>Technical score: {result.overall}/100. These checks cover the page HTML and one server response.</p>
             <figure className="hobro-audit-listing">
-              <p className="hobro-kicker">What Google shows</p>
-              <figcaption className="sr-only">This is the listing a stranger sees.</figcaption>
+              <h3>Search listing preview</h3>
+              <figcaption className="sr-only">An example listing based on this page’s metadata.</figcaption>
               <div
                 className="growth-google-window"
                 role="img"
@@ -225,43 +294,17 @@ export default function WebsiteAuditTool() {
                   <p className="growth-google-snippet">{result.preview.description}</p>
                 </div>
               </div>
-              <p>If you would not click that, a stranger looking for your kind of business will not click it either.</p>
+              <p>Google can choose a different title or description for each search.</p>
             </figure>
 
-            {result.priorities.length ? (
-              <div className="hobro-audit-work">
-                <p className="hobro-kicker">What to fix first</p>
-                <ol>
-                  {result.priorities.map((item) => (
-                    <li key={item.title} data-status="bad">
-                      <span className={statusClass("bad")}>Fix</span>
-                      <h3>{item.title}</h3>
-                      <p>{item.why}</p>
-                      <p>
-                        <strong>{item.owner === "you" ? "You can start this." : "We would handle this."}</strong>{" "}
-                        {item.ifYouWait}
-                      </p>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            ) : null}
-          </div>
+            <div className="audit-detail-groups">
 
-          <div className="hobro-audit-checks">
-            <div className="hobro-audit-key" aria-hidden="true">
-              <span className={statusClass("good")}>Clear</span>
-              <span className={statusClass("warning")}>Watch</span>
-              <span className={statusClass("bad")}>Fix</span>
-            </div>
-
-            <div className="hobro-audit-ledger">
               {Object.entries(result.sections).map(([key, section]) => (
-                <article key={key} data-status={scoreTone(section.score)}>
-                  <div className="hobro-audit-ledger-head">
-                    <h3>{sectionCopy[key as keyof typeof sectionCopy]}</h3>
-                    <p className="hobro-audit-mark">{section.score}</p>
-                  </div>
+                <details key={key}>
+                  <summary>
+                    <strong>{sectionTitles[key as keyof typeof sectionTitles]}</strong>
+                    <span>{section.checks.filter(check => check.status === "good").length} of {section.checks.length} checks passed</span>
+                  </summary>
                   <p>{section.summary}</p>
                   <ul>
                     {section.checks.map((check) => (
@@ -277,14 +320,14 @@ export default function WebsiteAuditTool() {
                       </li>
                     ))}
                   </ul>
-                </article>
+                </details>
               ))}
             </div>
-          </div>
+          </section>}
 
           {result.recommendations && result.recommendations.length > 0 ? (
             <div className="hobro-audit-extra">
-              <p className="hobro-kicker">If we sat down today</p>
+              <h2>Further recommendations</h2>
               <ul>
                 {result.recommendations.map((recommendation) => (
                   <li key={recommendation}>{recommendation}</li>
@@ -311,9 +354,6 @@ export default function WebsiteAuditTool() {
             >
               Talk through this report
             </a>
-            <button type="button" className="hobro-text-link" onClick={() => void copyBrief()}>
-              {copied ? "Copied. Send it to whoever owns the site." : "Copy a note for your web person"}
-            </button>
           </div>
         </section>
       ) : null}

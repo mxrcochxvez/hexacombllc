@@ -1,7 +1,7 @@
 import { pageSocialMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AgencyPageHero } from "@/components/AgencyPageHero";
+import { ArrowDown, Gauge, MousePointer2, Search, ShieldCheck } from "lucide-react";
 import CtaSection from "@/components/CtaSection";
 import WebsiteAuditTool from "@/components/WebsiteAuditTool";
 
@@ -48,7 +48,7 @@ const auditSchema = {
           name: "What does this free website audit check?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "It loads your public homepage and checks how it appears in Google search results, page titles and headings, mobile readiness, response speed, HTTPS security, and whether a first-time visitor can easily find how to call or contact you.",
+            text: "It reads one public page and checks its search listing text, headings, mobile settings, server response time, and contact options. The walkthrough illustrates what the audit found in the page HTML.",
           },
         },
         {
@@ -56,7 +56,7 @@ const auditSchema = {
           name: "Do I have to enter my email to see my website audit?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "No. Your report loads immediately on the page with no email gate. If you want help prioritizing or fixing what it finds, you can send the summary to Marco below.",
+            text: "Your report is free to read. After the page walkthrough, choose an emailed copy or go straight to your results.",
           },
         },
         {
@@ -74,83 +74,54 @@ const auditSchema = {
 
 export default function WebsiteAuditPage() {
   return (
-    <main id="main-content" className="hobro-page">
+    <main id="main-content" className="hobro-page audit-page">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(auditSchema) }}
       />
-      <AgencyPageHero
-        kicker="Free website audit"
-        title="Free Website Audit: See What’s Holding Your Site Back."
-        lead="A plain-English check of your search visibility, speed, and customer trust—written for the person who owns the business, not the person who built the site."
-        aside={
-          <ul className="hobro-signals">
-            <li>Would a stranger find it on Google?</li>
-            <li>Would they trust it enough to call?</li>
-            <li>Can they tap a next step on a phone?</li>
-          </ul>
-        }
-      />
-      <section id="audit-runner" className="hobro-white hobro-band" aria-labelledby="audit-heading">
+      <header className="audit-masthead">
         <div className="hobro-shell">
-          <div className="hobro-offer-head">
-            <p className="hobro-kicker">Instant first-pass check</p>
-            <h2 id="audit-heading">Start with the page customers see first.</h2>
-          </div>
+          <p className="audit-eyebrow">Free website audit</p>
+          <h1>Find your website’s<br /><em>next fix.</em></h1>
+          <p>See what customers can find on your page, what needs attention, and exactly what to ask your web developer to change.</p>
+          <nav aria-label="Website audit sections" className="audit-section-links">
+            <a href="#audit-runner">Run the audit <ArrowDown size={16} aria-hidden="true" /></a>
+            <a href="#audit-coverage">What we check</a>
+            <a href="#audit-questions">Questions</a>
+          </nav>
+        </div>
+      </header>
+      <section id="audit-runner" className="audit-page-band" aria-labelledby="audit-heading">
+        <div className="hobro-shell">
+          <h2 id="audit-heading">Test your website</h2>
           <WebsiteAuditTool />
         </div>
       </section>
-      <section className="hobro-white hobro-band" aria-labelledby="audit-what-heading">
+      <section id="audit-coverage" className="audit-page-band" aria-labelledby="audit-what-heading">
         <div className="hobro-shell">
-          <div className="hobro-offer-head">
-            <p className="hobro-kicker">What the audit checks</p>
-            <h2 id="audit-what-heading">Four areas that decide whether visitors call.</h2>
-          </div>
-          <div className="hobro-offer-table">
-            <article>
-              <h3>Search &amp; Google snippet</h3>
-              <p>
-                Checks your page title, meta description, main heading, and canonical tag—and shows a live preview of how your business looks when someone searches Google.
-              </p>
-            </article>
-            <article>
-              <h3>Speed &amp; mobile usability</h3>
-              <p>
-                Measures server response time and mobile viewport setup so customers on phones in Fresno, Clovis, or on the road do not bounce before the page loads.
-              </p>
-            </article>
-            <article>
-              <h3>Trust &amp; security basics</h3>
-              <p>
-                Verifies HTTPS security, image accessibility text, and clear business signals that help a first-time visitor feel comfortable reaching out.
-              </p>
-            </article>
-            <article>
-              <h3>Clear next steps</h3>
-              <p>
-                Looks for obvious call, estimate, or contact paths—then ranks what to fix first in plain English, whether you handle it yourself or ask us to help.
-              </p>
-            </article>
+          <h2 id="audit-what-heading">What the audit checks</h2>
+          <div className="audit-coverage-grid">
+            <article><Search aria-hidden="true" /><h3>Search visibility</h3><p>See the title and description search engines can read, alongside a preview of your listing.</p></article>
+            <article><Gauge aria-hidden="true" /><h3>Speed and mobile layout</h3><p>See how long the server took to respond, how much HTML it returned, and whether the page declares a mobile layout.</p></article>
+            <article><ShieldCheck aria-hidden="true" /><h3>Trust and accessibility</h3><p>Check the secure connection and whether images include descriptions for people using screen readers.</p></article>
+            <article><MousePointer2 aria-hidden="true" /><h3>Contact and navigation</h3><p>Find out how visitors can reach you, which links are hard to interpret, and how much the first form asks of them.</p></article>
           </div>
         </div>
       </section>
-      <section className="hobro-white hobro-band" aria-labelledby="audit-faq-heading">
+      <section id="audit-questions" className="audit-page-band" aria-labelledby="audit-faq-heading">
         <div className="hobro-shell">
-          <div className="hobro-offer-head">
-            <p className="hobro-kicker">Common questions</p>
-            <h2 id="audit-faq-heading">How this free SEO checker works.</h2>
-          </div>
+          <h2 id="audit-faq-heading">Common questions</h2>
           <div className="hobro-faq">
             <details name="audit-faq" open>
               <summary>What does this free website audit check?</summary>
               <p>
-                It loads your public homepage and checks how it appears in Google search results, page titles and headings, mobile readiness, response speed, HTTPS security, and whether a first-time visitor can easily find how to call or contact you.
+                It reads one public page and checks its search listing text, headings, mobile settings, server response time, and contact options. The walkthrough illustrates what the audit found in the page HTML.
               </p>
             </details>
             <details name="audit-faq">
               <summary>Do I have to enter my email to see my website audit?</summary>
               <p>
-                No. Your report loads immediately on the page with no email gate. If you want help prioritizing or fixing what it finds, you can send the summary to Marco below.
+                Your report is free to read. After the page walkthrough, choose an emailed copy or go straight to your results.
               </p>
             </details>
             <details name="audit-faq">

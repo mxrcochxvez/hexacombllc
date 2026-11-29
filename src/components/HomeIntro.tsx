@@ -19,7 +19,7 @@ const bootIntroScript = `(() => {
       if (stage.getAttribute("data-state") === "pending") {
         stage.removeAttribute("data-state");
       }
-    }, 6200);
+    }, 4800);
   } catch {}
 })();`;
 

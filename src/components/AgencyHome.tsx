@@ -1,3 +1,4 @@
+import "./audit-banner.css";
 import Image from "next/image";
 import Link from "next/link";
 import ArrowIcon from "@/components/ArrowIcon";
@@ -90,6 +91,19 @@ export default function AgencyHome() {
         </div>
         <PremiumHeroVideo src={heroMedia.src} poster={heroMedia.poster} />
       </section>
+
+      <aside className="home-audit-banner" aria-labelledby="home-audit-heading">
+        <div className="premium-shell home-audit-inner">
+          <div>
+            <p className="premium-eyebrow">Free website audit</p>
+            <h2 id="home-audit-heading">Let me test your current website.</h2>
+            <p>We don’t need to work together. See what a customer finds on your site and take the fixes to whoever looks after it.</p>
+          </div>
+          <Link className="premium-button" href="/website-audit#audit-runner" data-track="homepage_audit_banner">
+            Test my website <ArrowIcon />
+          </Link>
+        </div>
+      </aside>
 
       <section
         id="work"

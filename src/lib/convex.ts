@@ -17,7 +17,7 @@ export type LeadCreateInput = {
   phone?: string;
   business?: string;
   website?: string;
-  source: "intake" | "contact";
+  source: Doc<"leads">["source"];
   attribution?: UtmAttribution;
   industry?: string;
   hasExistingWebsite?: string;

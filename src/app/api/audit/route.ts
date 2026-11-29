@@ -1,15 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { buildPriorities, developerBrief, sectionTitles, type AuditCheck } from "@/lib/audit-action-plan";
+import { inspectPage } from "@/lib/audit-page";
+import { signAuditReport } from "@/lib/audit-report";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export const dynamic = "force-dynamic";
-
-type AuditStatus = "good" | "warning" | "bad";
-
-interface AuditCheck {
-  label: string;
-  status: AuditStatus;
-  message: string;
-}
 
 interface AuditSection {
   score: number;
@@ -39,8 +34,9 @@ const FETCH_TIMEOUT_MS = 8_000;
 const RECOMMENDATION_MODEL = "@cf/meta/llama-3.1-8b-instruct";
 
 function isBlockedHostname(hostname: string) {
-  const host = hostname.toLowerCase();
+  const host = hostname.toLowerCase().replace(/\.$/, "");
   if (
+    !host.includes(".") || host.includes(":") || host.endsWith(".local") || host.endsWith(".internal") ||
     host === "localhost" ||
     host.endsWith(".localhost") ||
     host === "0.0.0.0" ||
@@ -57,6 +53,7 @@ function isBlockedHostname(hostname: string) {
 
   const [a, b] = parts;
   return (
+    a === 0 || a >= 224 || (a === 100 && b >= 64 && b <= 127) ||
     a === 10 ||
     a === 127 ||
     (a === 172 && b >= 16 && b <= 31) ||
@@ -66,7 +63,7 @@ function isBlockedHostname(hostname: string) {
 }
 
 function normalizeAuditUrl(rawUrl: unknown) {
-  if (!rawUrl || typeof rawUrl !== "string") {
+  if (!rawUrl || typeof rawUrl !== "string" || rawUrl.length > 2048) {
     throw new Error("Enter a public website URL.");
   }
 
@@ -79,24 +76,12 @@ function normalizeAuditUrl(rawUrl: unknown) {
     throw new Error("The URL must start with http:// or https://.");
   }
 
-  if (isBlockedHostname(url.hostname)) {
+  if (url.username || url.password || url.port || isBlockedHostname(url.hostname)) {
     throw new Error("Enter a public business website, not a local or private address.");
   }
 
   url.hash = "";
   return url;
-}
-
-function getTagContent(html: string, pattern: RegExp) {
-  return html.match(pattern)?.[1]?.replace(/\s+/g, " ").trim() ?? "";
-}
-
-function countMatches(html: string, pattern: RegExp) {
-  return html.match(pattern)?.length ?? 0;
-}
-
-function stripTags(value: string) {
-  return value.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
 }
 
 function scoreFromChecks(checks: AuditCheck[]) {
@@ -120,11 +105,13 @@ async function readLimitedText(response: Response) {
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
-    received += value.byteLength;
-    if (received > MAX_HTML_BYTES) {
+    const remaining = MAX_HTML_BYTES - received;
+    if (value.byteLength > remaining) {
+      text += decoder.decode(value.subarray(0, remaining), { stream: true });
       await reader.cancel();
       break;
     }
+    received += value.byteLength;
     text += decoder.decode(value, { stream: true });
   }
 
@@ -132,156 +119,13 @@ async function readLimitedText(response: Response) {
   return text;
 }
 
-function summarize(score: number, good: string, warning: string, bad: string) {
-  if (score >= 80) return good;
-  if (score >= 55) return warning;
-  return bad;
-}
-
-type Priority = {
-  title: string;
-  why: string;
-  ifYouWait: string;
-  owner: "you" | "hexacomb";
-};
-
-function hasTelLink(html: string) {
-  return /href=["']tel:/i.test(html);
-}
-
-function hasMailLink(html: string) {
-  return /href=["']mailto:/i.test(html);
-}
-
-function hasForm(html: string) {
-  return /<form\b/i.test(html);
-}
-
-function hasContactPath(html: string) {
-  return /href=["'][^"']*(contact|book|schedule|quote|appointment)[^"']*["']/i.test(html);
-}
-
-function buildPriorities(args: {
-  overall: number;
-  title: string;
-  description: string;
-  checks: AuditCheck[];
-}): Priority[] {
-  const byLabel = new Map(args.checks.map((check) => [check.label, check]));
-  const catalog: Array<{ label: string; title: string; why: string; ifYouWait: string; owner: Priority["owner"] }> = [
-    {
-      label: "Search visibility",
-      title: "Google may be told not to show this page",
-      why: "If the page is blocked from search, new customers will not find you even when they type your name.",
-      ifYouWait: "You keep paying for a site that search engines are asked to ignore.",
-      owner: "hexacomb",
-    },
-    {
-      label: "Secure connection",
-      title: "The browser may warn people before they read a word",
-      why: "A security warning feels like a scam. Most people leave.",
-      ifYouWait: "You lose the visit before your offer has a chance.",
-      owner: "hexacomb",
-    },
-    {
-      label: "Google result title",
-      title: "Your Google listing does not name the business clearly",
-      why: "That line is the first sales pitch. If it is missing or sloppy, the competitor underneath you gets the tap.",
-      ifYouWait: "You show up looking unfinished next to businesses who wrote a real title.",
-      owner: "hexacomb",
-    },
-    {
-      label: "Search description",
-      title: "Google has no short pitch to show under your name",
-      why: "If you do not write the sentence under the blue link, Google invents one. It is rarely the sentence that gets a call.",
-      ifYouWait: "People skip you because they cannot tell what you do.",
-      owner: "hexacomb",
-    },
-    {
-      label: "Click-to-call",
-      title: "A phone visitor cannot tap to call",
-      why: "On a phone, the easiest next step is a tap. If the number is not a link, many people will not bother.",
-      ifYouWait: "You make the hottest leads work for it.",
-      owner: "you",
-    },
-    {
-      label: "First response",
-      title: "The page feels late before it even appears",
-      why: "People decide in a couple of seconds whether this looks like a real business. Delay reads as neglect.",
-      ifYouWait: "Phone visitors bounce and call the next listing.",
-      owner: "hexacomb",
-    },
-    {
-      label: "Main page headline",
-      title: "The first headline does not say what you do",
-      why: "A stranger should know the offer in one line. If they have to hunt, they leave.",
-      ifYouWait: "The site stays a brochure instead of a door.",
-      owner: "you",
-    },
-    {
-      label: "A way to reach you",
-      title: "There is no obvious way to get in touch",
-      why: "If there is no form, email, or contact page on the first page, the visit dead-ends.",
-      ifYouWait: "People screenshot the page and forget to follow up.",
-      owner: "you",
-    },
-  ];
-
-  const picked: Priority[] = [];
-  for (const item of catalog) {
-    const check = byLabel.get(item.label);
-    if (!check || check.status === "good") continue;
-    picked.push({
-      title: item.title,
-      why: item.why,
-      ifYouWait: item.ifYouWait,
-      owner: item.owner,
-    });
-    if (picked.length === 3) break;
-  }
-
-  if (picked.length === 0) {
-    picked.push({
-      title: "The basics are in place. The next gain is conversion.",
-      why: "Search, speed, and trust look decent from this first pass. The work now is making the page ask for the call more clearly.",
-      ifYouWait: "A fine website stays average while a sharper one takes the inquiry.",
-      owner: "hexacomb",
-    });
-  }
-
-  return picked;
-}
-
-function buildShareText(args: {
-  hostname: string;
-  overall: number;
-  headline: string;
-  previewTitle: string;
-  priorities: Priority[];
-}) {
-  const week = args.priorities
-    .map((item, index) => `${index + 1}. ${item.title} (${item.owner === "you" ? "you can start" : "we would handle"})`)
-    .join("\n");
-  return `Hexacomb first-pass for ${args.hostname}\nScore: ${args.overall} / 100\n${args.headline}\nGoogle title shown: ${args.previewTitle}\n\nFix first:\n${week}\n\nThis is a first look at one public page, not a full crawl.`;
-}
-
 function analyzeSite(url: URL, html: string, loadMs: number, status: number) {
-  const title = getTagContent(html, /<title[^>]*>([\s\S]*?)<\/title>/i);
-  const description = getTagContent(
-    html,
-    /<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["'][^>]*>/i
-  );
-  const h1Count = countMatches(html, /<h1\b[^>]*>/gi);
-  const firstH1 = stripTags(getTagContent(html, /<h1[^>]*>([\s\S]*?)<\/h1>/i));
-  const canonical = /<link[^>]+rel=["']canonical["'][^>]*>/i.test(html);
-  const viewport = /<meta[^>]+name=["']viewport["'][^>]*>/i.test(html);
-  const structuredData = /<script[^>]+type=["']application\/ld\+json["'][^>]*>/i.test(html);
-  const ogTitle = /<meta[^>]+property=["']og:title["'][^>]*>/i.test(html);
-  const imgTags = html.match(/<img\b[^>]*>/gi) ?? [];
-  const missingAlt = imgTags.filter((img) => !/\balt=["'][^"']*["']/i.test(img)).length;
-  const hasRobotsBlock = /<meta[^>]+name=["']robots["'][^>]+content=["'][^"']*(noindex|nofollow)/i.test(html);
+  const page = inspectPage(html, url);
+  const { title, description, h1Count, firstH1, canonical, viewport, ogTitle, missingAlt, imageCount, siteName, firstParagraph } = page;
+  const structuredData = page.hasSchema;
+  const hasRobotsBlock = /\b(noindex|none)\b/i.test(page.robots);
   const htmlBytes = new TextEncoder().encode(html).length;
-  const mixedContent = url.protocol === "https:" && /\b(?:src|href)=["']http:\/\//i.test(html);
+  const mixedContent = url.protocol === "https:" && /<(?:img|script|iframe|source|link)\b[^>]*?\s(?:src|href)=["']http:\/\//i.test(html);
 
   const seoChecks: AuditCheck[] = [
     title
@@ -290,7 +134,7 @@ function analyzeSite(url: URL, html: string, loadMs: number, status: number) {
           status: title.length > 65 ? "warning" : "good",
           message:
             title.length > 65
-              ? "The page has a title, but it may be too long for search results."
+              ? `The page title starts “${title.slice(0, 85)}”. Its ${title.length} characters may be shortened in search results.`
               : "The page has a clear title for search results.",
         }
       : {
@@ -304,7 +148,7 @@ function analyzeSite(url: URL, html: string, loadMs: number, status: number) {
           status: description.length < 70 || description.length > 170 ? "warning" : "good",
           message:
             description.length < 70 || description.length > 170
-              ? "The search description exists, but it may not sell the business clearly."
+              ? `The description is ${description.length} characters. It begins “${description.slice(0, 90)}”. Check that the main offer fits in the opening sentence.`
               : "The page has a search description that can help customers choose you.",
         }
       : {
@@ -324,7 +168,7 @@ function analyzeSite(url: URL, html: string, loadMs: number, status: number) {
           message:
             h1Count === 0
               ? "The page is missing a main headline, which makes the message harder for Google and customers to understand."
-              : "The page has multiple main headlines. That can dilute the page's message.",
+              : h1Count === 1 ? "The page has one H1 heading, but its text is empty." : `The HTML contains ${h1Count} H1 headings. The first reads “${firstH1.slice(0, 70)}”.`,
         },
     canonical
       ? {
@@ -346,7 +190,7 @@ function analyzeSite(url: URL, html: string, loadMs: number, status: number) {
       : {
           label: "Business context for Google",
           status: "warning",
-          message: "No structured data was detected. Local businesses often miss this easy credibility signal.",
+          message: "The page HTML contains no JSON-LD script. Other structured-data formats may be present.",
         },
   ];
 
@@ -364,18 +208,13 @@ function analyzeSite(url: URL, html: string, loadMs: number, status: number) {
     {
       label: "Page size",
       status: htmlBytes < 250_000 ? "good" : htmlBytes < 700_000 ? "warning" : "bad",
-      message:
-        htmlBytes < 250_000
-          ? "The initial page download is lean."
-          : htmlBytes < 700_000
-            ? "The initial page download is a bit heavy before images and scripts are counted."
-            : "The initial page download is heavy, which can hurt people on phones.",
+      message: `The audit read ${Math.round(htmlBytes / 1000)} kB of uncompressed HTML${htmlBytes >= MAX_HTML_BYTES ? " (scan limit reached)" : ""}. Images, scripts, and stylesheets are measured separately by a browser.`,
     },
     viewport
       ? {
           label: "Mobile layout signal",
           status: "good",
-          message: "The page includes the basic mobile layout setting browsers expect.",
+          message: "The page includes a viewport setting for mobile browsers.",
         }
       : {
           label: "Mobile layout signal",
@@ -405,7 +244,7 @@ function analyzeSite(url: URL, html: string, loadMs: number, status: number) {
       : {
           label: "Secure connection",
           status: "bad",
-          message: "The page does not use HTTPS. That damages trust immediately.",
+          message: "The final page address uses HTTP.",
         },
     mixedContent
       ? {
@@ -418,12 +257,12 @@ function analyzeSite(url: URL, html: string, loadMs: number, status: number) {
           status: "good",
           message: "No obvious insecure asset links were found on the page.",
         },
-    imgTags.length === 0 || missingAlt === 0
+    imageCount === 0 || missingAlt === 0
       ? {
           label: "Image descriptions",
           status: "good",
           message:
-            imgTags.length === 0
+            imageCount === 0
               ? "No image tags were detected on the initial page."
               : "Images include alt text, which helps accessibility and search context.",
         }
@@ -436,12 +275,12 @@ function analyzeSite(url: URL, html: string, loadMs: number, status: number) {
       ? {
           label: "Search visibility",
           status: "bad",
-          message: "This page appears to tell search engines not to index or follow it.",
+          message: "A robots meta tag in the page HTML requests exclusion from search results.",
         }
       : {
           label: "Search visibility",
           status: "good",
-          message: "No obvious noindex/nofollow block was detected.",
+          message: "The page metadata allows search engines to index it.",
         },
     ogTitle
       ? {
@@ -452,9 +291,9 @@ function analyzeSite(url: URL, html: string, loadMs: number, status: number) {
       : {
           label: "Share preview",
           status: "warning",
-          message: "The page may look weak when shared by text, email, or social apps.",
+          message: "The HTML has no Open Graph title for messaging and social previews.",
         },
-    hasTelLink(html)
+    page.hasTel
       ? {
           label: "Click-to-call",
           status: "good",
@@ -463,57 +302,65 @@ function analyzeSite(url: URL, html: string, loadMs: number, status: number) {
       : {
           label: "Click-to-call",
           status: "warning",
-          message: "No tap-to-call number showed up on this page. Phone visitors have to copy a number by hand.",
-        },
-    hasForm(html) || hasMailLink(html) || hasContactPath(html)
-      ? {
-          label: "A way to reach you",
-          status: "good",
-          message: hasForm(html)
-            ? "There is a form on this page, so a visitor can ask for help without hunting."
-            : "There is an email or contact path on this page.",
-        }
-      : {
-          label: "A way to reach you",
-          status: "bad",
-          message: "This page does not show a form, email link, or contact page. A stranger has no next step.",
+          message: "The page HTML has no link that opens a phone dialer.",
         },
   ];
 
   const seoScore = scoreFromChecks(seoChecks);
   const speedScore = scoreFromChecks(speedChecks);
   const issueScore = scoreFromChecks(issueChecks);
-  const overall = Math.round((seoScore + speedScore + issueScore) / 3);
-  const allChecks = [...seoChecks, ...speedChecks, ...issueChecks];
-  const firstParagraph = stripTags(getTagContent(html, /<p[^>]*>([\s\S]*?)<\/p>/i));
-  const siteName =
-    getTagContent(html, /<meta[^>]+property=["']og:site_name["'][^>]+content=["']([^"']*)["'][^>]*>/i) ||
-    url.hostname.replace(/^www\./, "");
+  const journeyScore = scoreFromChecks(page.journey);
+  const overall = Math.round((seoScore + speedScore + issueScore + journeyScore) / 4);
+  const allChecks = [...seoChecks, ...speedChecks, ...issueChecks, ...page.journey];
   const snippetSource = description || firstParagraph;
-  const previewTitle = title || siteName;
+  const previewTitle = title.slice(0, 220) || siteName;
   const previewDescription = snippetSource
     ? snippetSource.length > 157
       ? `${snippetSource.slice(0, 157).trimEnd()}...`
       : snippetSource
-    : "No description on the page. Google will pull a random sentence instead.";
-  const headline =
-    overall >= 80
-      ? "The basics work. The next job is getting more of these visits to turn into calls."
-      : overall >= 55
-        ? "Customers can reach the site, but it is making them work too hard."
-        : "This site is asking customers to trust a page that still looks unfinished.";
-  const priorities = buildPriorities({
-    overall,
-    title,
-    description,
-    checks: allChecks,
-  });
+    : "No description was found. A search engine may select text from the page.";
+  let limitation: AuditCheck | undefined;
+  if (status < 200 || status >= 400) {
+    limitation = { label: "Page availability", status: "bad", message: `The request to this address returned HTTP ${status}. The audit could not verify the intended page.` };
+  } else if (!page.document) {
+    limitation = { label: "Page content", status: "warning", message: "The initial HTML contained no visible text or images the preview could use. The page may build its content with JavaScript." };
+  }
+  const inquiry = limitation ? null : page.inquiry;
+  // The owner review covers the actual inquiry path. Keep the follow-up list
+  // focused on other findings instead of prescribing a second contact channel.
+  const followUp = inquiry ? allChecks.filter(check => check.label !== "Click-to-call" && check.label !== "Effort to fill out the first form") : allChecks;
+  const priorities = buildPriorities(limitation ? [limitation] : followUp);
+  const headline = priorities[0]?.title ?? "Your page passed all measured checks";
+  const scannedAt = new Date().toISOString();
 
+  const sections: Record<string, AuditSection> = limitation ? {} : {
+      journey: {
+        score: journeyScore,
+        summary: "What a first-time visitor can find and do on this page.",
+        checks: page.journey,
+      },
+      seo: {
+        score: seoScore,
+        summary: "The page title, description, headings, and instructions available to search engines.",
+        checks: seoChecks,
+      } satisfies AuditSection,
+      speed: {
+        score: speedScore,
+        summary: "Timing from this request, HTML size, and the mobile viewport setting.",
+        checks: speedChecks,
+      } satisfies AuditSection,
+      issues: {
+        score: issueScore,
+        summary: "Page availability, secure resources, image descriptions, and sharing details.",
+        checks: issueChecks,
+      } satisfies AuditSection,
+    };
+  const ownerTest = limitation || inquiry ? null : page.ownerTest;
   return {
     url: url.toString(),
     finalUrl: url.toString(),
-    scannedAt: new Date().toISOString(),
-    overall,
+    scannedAt,
+    overall: limitation ? null : overall,
     headline,
     preview: {
       title: previewTitle,
@@ -522,46 +369,12 @@ function analyzeSite(url: URL, html: string, loadMs: number, status: number) {
       siteName,
       href: `${url.protocol}//${url.hostname}${url.pathname === "/" ? "" : url.pathname}`,
     },
+    snapshot: page.document,
     priorities,
-    shareText: buildShareText({
-      hostname: url.hostname.replace(/^www\./, ""),
-      overall,
-      headline,
-      previewTitle,
-      priorities,
-    }),
-    sections: {
-      seo: {
-        score: seoScore,
-        summary: summarize(
-          seoScore,
-          "Search engines can understand the basics.",
-          "Google can read parts of the site, but the sales message is weaker than it should be.",
-          "The site is missing search basics that help customers find and trust the business."
-        ),
-        checks: seoChecks,
-      } satisfies AuditSection,
-      speed: {
-        score: speedScore,
-        summary: summarize(
-          speedScore,
-          "The first page response looks fast enough for most visitors.",
-          "Speed is acceptable, but there are signs the experience could feel slow on mobile.",
-          "The first impression may feel slow, especially for customers on phones."
-        ),
-        checks: speedChecks,
-      } satisfies AuditSection,
-      issues: {
-        score: issueScore,
-        summary: summarize(
-          issueScore,
-          "No major surface-level issues stood out in this first scan.",
-          "The site has a few credibility and accessibility issues worth fixing.",
-          "The site has visible trust, access, or search-blocking problems."
-        ),
-        checks: issueChecks,
-      } satisfies AuditSection,
-    },
+    ownerTest,
+    inquiry,
+    shareText: developerBrief(url.href, scannedAt, priorities, ownerTest, inquiry),
+    sections,
   };
 }
 
@@ -590,6 +403,7 @@ function parseRecommendations(text: string) {
 
 async function getAiRecommendations(audit: ReturnType<typeof analyzeSite>) {
   try {
+    if (audit.overall === null || !audit.priorities.length) return undefined;
     const { env } = getCloudflareContext();
     if (!env.AI) return undefined;
 
@@ -633,14 +447,25 @@ export async function POST(request: NextRequest) {
     const url = normalizeAuditUrl(body.url);
     const start = Date.now();
 
-    const response = await fetch(url, {
-      redirect: "follow",
+    let finalUrl = url;
+    const options: RequestInit = {
+      redirect: "manual",
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       headers: {
         "User-Agent": "HexacombWebsiteAudit/1.0 (+https://hexacombllc.com)",
         Accept: "text/html,application/xhtml+xml",
       },
-    });
+    };
+    let response = await fetch(finalUrl, options);
+    for (let redirects = 0; [301, 302, 303, 307, 308].includes(response.status); redirects++) {
+      const location = response.headers.get("location");
+      await response.body?.cancel();
+      if (!location || redirects >= 4) throw new Error("The website redirects too many times or has an incomplete redirect.");
+      const next = new URL(location, finalUrl);
+      if (!["https:", "http:"].includes(next.protocol)) throw new Error("The site redirected away from a public web page.");
+      finalUrl = normalizeAuditUrl(next.href);
+      response = await fetch(finalUrl, options);
+    }
 
     const loadMs = Date.now() - start;
     const contentType = response.headers.get("content-type") ?? "";
@@ -652,12 +477,55 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const finalUrl = new URL(response.url || url.toString());
     const html = await readLimitedText(response);
     const audit = analyzeSite(finalUrl, html, loadMs, response.status);
-    const recommendations = await getAiRecommendations(audit);
+    async function finishReport() {
+      let timeout: number | undefined;
+      const recommendations = await Promise.race([
+        getAiRecommendations(audit),
+        new Promise<undefined>(resolve => { timeout = setTimeout(resolve, 3500); }),
+      ]).finally(() => clearTimeout(timeout));
 
-    return NextResponse.json({ ...audit, recommendations });
+      const reportText = [
+        `Website audit for ${audit.finalUrl}\n${audit.scannedAt.slice(0, 10)} · ${audit.overall === null ? "Limited scan" : `Page score ${audit.overall}/100`}`,
+        ...(audit.inquiry ? [
+          audit.inquiry.title, audit.inquiry.path, audit.inquiry.evidence, audit.inquiry.decision,
+          `How to measure it: ${audit.inquiry.measure}`,
+        ] : []),
+        audit.inquiry ? "Other page checks" : "What to do first",
+        ...(audit.priorities.length
+          ? audit.priorities.map((item, index) => `${index + 1}. ${item.title}\n${item.impact}`)
+          : [audit.inquiry ? "No further fixes were prioritized by this scan." : audit.headline]),
+        `Message for your web developer\n\n${audit.shareText}`,
+        ...(audit.overall === null ? [] : ["Detailed findings"]),
+        ...Object.entries(audit.sections).map(([key, section]) => [
+          `${sectionTitles[key as keyof typeof sectionTitles]} · ${section.score}/100`,
+          section.summary,
+          ...section.checks.map(check => `• ${check.label} — ${check.message}`),
+        ].join("\n")),
+        ...(recommendations || []),
+      ].join("\n\n");
+      const emailTicket = signAuditReport({ website: finalUrl.href, text: reportText, summary: audit.shareText });
+      return { emailTicket, recommendations };
+    }
+
+    if (!request.headers.get("accept")?.includes("application/x-ndjson")) {
+      return NextResponse.json({ ...audit, ...await finishReport() });
+    }
+
+    // Show the inspected page while optional recommendations are being written.
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      async start(controller) {
+        controller.enqueue(encoder.encode(JSON.stringify(audit) + "\n"));
+        controller.enqueue(encoder.encode(JSON.stringify(await finishReport()) + "\n"));
+        controller.close();
+      },
+    });
+    return new Response(stream, { headers: {
+      "Content-Type": "application/x-ndjson",
+      "Cache-Control": "no-store",
+    } });
   } catch (err) {
     const message =
       err instanceof Error
