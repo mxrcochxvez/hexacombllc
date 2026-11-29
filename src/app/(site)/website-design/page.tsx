@@ -252,10 +252,10 @@ export default function WebsiteDesignPage() {
           </Link>
         </figure>
         <p className="service-intro">
-          For Unreelviews, a Fresno video production studio, the films had to
-          speak first. I gave visitors a way to skip the intro, pick a film like the
-          Clovis ADU feature and control playback. Once they’ve seen the work, they can explore how
-          the team plans a shoot and ask about their own project.
+          Unreelviews produces films for businesses across the Central Valley.
+          I designed and built the Fresno studio’s website. Visitors can skip
+          the intro, choose a film from the studio’s portfolio and go directly
+          from watching its work to asking about a project.
         </p>
         <Link href="/work/unreelviews" className="premium-text-link">
           Read the Unreelviews case study →

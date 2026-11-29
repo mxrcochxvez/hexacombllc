@@ -63,9 +63,9 @@ export const clientCaseStudies: CaseStudy[] = [
     title: "Unreelviews",
     liveUrl: "https://unreelviews.com/",
     imageSrc: "/images/cases/unreelviews-home.jpg",
-    tags: ["Brand", "Web", "Video"],
+    tags: ["Website design", "Development", "Portfolio"],
     summary:
-      "A video and positioning studio in Fresno. The site has to feel as sharp as the work.",
+      "A portfolio website designed and built by Hexacomb for a Fresno studio to showcase its own films.",
     city: "Fresno",
     clientDescription:
       "Unreelviews is a Fresno video production and brand-positioning studio working across the Central Valley and California. Its website puts films and the production process at the center of the experience.",
