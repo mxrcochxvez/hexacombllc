@@ -19,16 +19,16 @@ export type CaseStudy = {
 export const clientCaseStudies: CaseStudy[] = [
   {
     id: "aacpainters",
+    storyPath: "/work/aac-painters",
     title: "AAC Painters Inc.",
-    liveUrl: "https://aac-painters.marcode-chavez-jr.workers.dev/",
+    liveUrl: "https://aacpaintersinc.com/",
     imageSrc: "/images/cases/aacpainters-home.jpg",
-    tags: ["Painting", "Epoxy flooring", "Estimates"],
+    tags: ["Painting", "Epoxy", "Estimates"],
     summary:
-      "A colorful home for painting, commercial finishes and epoxy flooring. Clear services, real project work, and an easy next step.",
+      "A colorful home for painting, commercial finishes and epoxy. Clear services, real project work, and an easy next step.",
     city: "Central Valley & Bay Area",
-    isPreview: true,
     clientDescription:
-      "AAC Painters offers residential and commercial painting, epoxy flooring and surface services across the Central Valley and Bay Area.",
+      "AAC Painters offers residential and commercial painting, epoxy and surface services across the Central Valley and Bay Area.",
     solutionDescription:
       "The website brings their services, project gallery and estimate request into one straightforward browsing experience.",
     highlights: [
@@ -39,16 +39,16 @@ export const clientCaseStudies: CaseStudy[] = [
   },
   {
     id: "ruiz",
+    storyPath: "/work/ruiz-family-enterprises",
     title: "Ruiz Family Enterprises",
-    liveUrl: "https://ruiz-ent.marcode-chavez-jr.workers.dev/",
+    liveUrl: "https://ruizfamilyhardscapes.biz/",
     imageSrc: "/images/cases/ruiz-home.jpg",
     tags: ["Engineering", "Concrete", "Masonry"],
     summary:
       "Big plans, solid work. A practical showcase for general engineering, concrete and masonry, with the work front and center.",
-    city: "Kingsburg, California",
-    isPreview: true,
+    city: "Central Valley, California",
     clientDescription:
-      "Ruiz Family Enterprises is based in Kingsburg and handles general engineering, concrete and masonry projects across the Central Valley.",
+      "Ruiz Family Enterprises handles general engineering, concrete and masonry projects across the Central Valley.",
     solutionDescription:
       "The website organizes the service range and project work so visitors can find the right service and discuss their project.",
     highlights: [

@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
+import ProjectProof from "@/components/ProjectProof";
+import { projectStories, type ProjectStorySlug } from "@/lib/project-stories";
 import AgencyContact from "@/components/AgencyContact";
 import { pageSocialMetadata } from "@/lib/seo";
 
-const title = "Local SEO for Fresno & Clovis Businesses";
+const title = "Local SEO to Reach Customers in Clovis & Fresno";
 const description =
-  "Local SEO services for Fresno and Clovis businesses. Work with Marco Chavez at Hexacomb on service pages, local business information and technical SEO.";
+  "Reach customers searching for your services in Clovis and Fresno. See five Central Valley client projects, including local search results for painters and contractors.";
 
 export const metadata: Metadata = {
   title,
@@ -78,6 +81,10 @@ const schema = {
   ],
 };
 
+const featuredProjects: ProjectStorySlug[] = [
+  "aac-painters", "ruiz-family-enterprises", "m5-painting", "the-bug-dude", "unreelviews",
+];
+
 const scope = [
   [
     "Pages that answer local customers’ questions.",
@@ -110,24 +117,39 @@ export default function LocalSeoPage() {
           <span aria-hidden="true">/</span>
           <span>Local SEO</span>
         </nav>
-        <p className="premium-eyebrow">CLEAR SERVICES. LOCAL CONTEXT.</p>
-        <h1>Local SEO for <em>Fresno &amp; Clovis businesses.</em></h1>
+        <p className="premium-eyebrow">LOCAL SEO</p>
+        <h1>Reach more customers in <em>Clovis and Fresno.</em></h1>
         <p className="service-intro">
-          I’m Marco Chavez, and I run Hexacomb in Clovis. I help Fresno and
-          Clovis businesses show up for the services they offer. I review
-          what customers can find in search, how your website describes your
-          service area and where a visitor can call or request an estimate.
-        </p>
-        <p className="service-support">
-          A useful service page should answer a customer’s question and make the
-          next step clear. That is where we start, whether you need improvements
-          to an existing site or search foundations for a new one.
+          When someone in Clovis searches for the work you do, can they find
+          a job you’ve done nearby? I’m Marco Chavez. I build service pages
+          around the jobs you want, the towns you serve and the work you can
+          show. Then I give customers a clear way to call or ask for a quote.
         </p>
         <div className="premium-actions">
           <Link href="#contact" className="premium-button">Talk about local SEO</Link>
           <Link href="/website-audit" className="premium-text-link">Try the free website audit</Link>
         </div>
       </header>
+      <section className="premium-shell service-section" aria-labelledby="seo-projects-heading">
+        <h2 id="seo-projects-heading">What that looks like <em>for my clients.</em></h2>
+        <div className="service-projects">
+          {featuredProjects.map((slug) => {
+            const project = projectStories[slug];
+            return (
+              <article key={slug}>
+                <Link href={`/work/${slug}`}>
+                  <Image src={project.image} alt="" width={1200} height={770}
+                    sizes="(max-width: 800px) 100vw, 50vw" />
+                  <h3>{project.name}</h3>
+                  <p>{project.summary}</p>
+                  <span>Read the {project.name} case study →</span>
+                </Link>
+                <ProjectProof slug={slug} />
+              </article>
+            );
+          })}
+        </div>
+      </section>
       <section className="service-band" aria-labelledby="seo-scope-heading">
         <div className="premium-shell">
           <p className="premium-eyebrow">WHAT THE WORK CAN INCLUDE</p>
@@ -168,8 +190,8 @@ export default function LocalSeoPage() {
           </p>
         </div>
       </section>
-      <section className="premium-shell service-section" aria-labelledby="seo-projects-heading">
-        <h2 id="seo-projects-heading">SEO for industrial and local service businesses</h2>
+      <section className="premium-shell service-section" aria-labelledby="industrial-seo-heading">
+        <h2 id="industrial-seo-heading">Industrial SEO work</h2>
         <p className="service-support">
           I provide SEO for Vallejo Electric Motor. The company describes itself
           as the West Coast’s largest stocking distributor of{" "}
@@ -189,34 +211,6 @@ export default function LocalSeoPage() {
             industrial motor repair shop on Mare Island
           </a>{" "}
           has an in-house machine shop and can run no-load tests at up to 13.8 kV.
-        </p>
-        <div className="service-grid">
-          <article>
-            <h3>M5 Painting in Sanger</h3>
-            <p>
-              Dedicated painting-service pages, service-area information and
-              project media help a visitor understand the work before asking
-              for an estimate.
-            </p>
-            <Link href="/work/m5-painting" className="premium-text-link">
-              Read the M5 Painting project story
-            </Link>
-          </article>
-          <article>
-            <h3>The Bug Dude Fresno</h3>
-            <p>
-              Pest-specific pages and Fresno and Madera county coverage
-              information give customers a useful starting point, with direct
-              call, text and booking options.
-            </p>
-            <Link href="/work/the-bug-dude" className="premium-text-link">
-              Read The Bug Dude project story
-            </Link>
-          </article>
-        </div>
-        <p className="service-support">
-          <Link href="/work">Browse all five website projects</Link> for more
-          examples of local businesses and their websites.
         </p>
       </section>
       <section className="service-band" aria-labelledby="seo-questions-heading">

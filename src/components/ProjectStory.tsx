@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import ProjectProof from "@/components/ProjectProof";
 import AgencyContact from "@/components/AgencyContact";
 import { projectStories, type ProjectStorySlug } from "@/lib/project-stories";
 export default function ProjectStory({ slug }: { slug: ProjectStorySlug }) {
@@ -141,10 +142,7 @@ export default function ProjectStory({ slug }: { slug: ProjectStorySlug }) {
           Useful details. <em>A clear contact path.</em>
         </h2>
         <p className="service-intro">{project.takeaway}</p>
-        <p className="service-support">
-          This project story describes the website’s content and structure. It
-          does not report measured traffic, rankings or lead results.
-        </p>
+        <ProjectProof slug={slug} />
         <div className="project-related">
           <Link href="/website-design" className="premium-text-link">
             Website design in Fresno &amp; Clovis

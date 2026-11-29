@@ -1,5 +1,49 @@
 export const projectStories = {
+  "aac-painters": {
+    name: "AAC Painters Inc.",
+    title: "Let Patterson homeowners see the finish before they ask for an estimate.",
+    description: "See how AAC Painters presents its painting and epoxy work and how its website ranked for a Patterson painting search.",
+    city: "Patterson, Central Valley & Bay Area",
+    sector: "Residential painting, commercial painting & epoxy",
+    url: "https://aacpaintersinc.com/",
+    image: "/images/cases/aacpainters-home.jpg",
+    summary: "AAC’s garage and shop comparisons let customers see the epoxy finish on real jobs. Separate painting pages speak to homeowners and commercial buyers.",
+    ranking: "AAC moved from fifth on November 12 to third on November 26, 2026, for “painting companies in patterson” in OpenSEO’s mobile Google results for Patterson.",
+    intro: "A Patterson homeowner pricing a repaint and a shop owner considering epoxy have different questions. I built AAC’s website around the work each customer wants to see.",
+    focus: "AAC had photos of finished surfaces. Putting the original surface beside the finished job gives a customer a way to judge the change for themselves.",
+    decisions: [
+      { heading: "Show the same surface twice.", body: "A visitor can swipe between the before and after views of the garage and shop to see what changed with the epoxy work." },
+      { heading: "Give each buyer a starting point.", body: "Residential and commercial painting have their own pages. Someone planning a house repaint can go straight to the work that fits their property." },
+      { heading: "Make the service area clear.", body: "The site names Patterson and explains AAC’s Central Valley and Bay Area coverage, with a direct way to request an estimate." },
+    ],
+    takeaway: "A prospective customer can check whether AAC serves their area, inspect a comparable job and send the crew an estimate request.",
+    relatedSlug: "m5-painting",
+    relatedName: "M5 Painting",
+  },
+  "ruiz-family-enterprises": {
+    name: "Ruiz Family Enterprises",
+    title: "Help Central Valley buyers find the right contractor for the job.",
+    description: "How the Ruiz Family Enterprises website connects general engineering, concrete and masonry projects with local searches and project inquiries.",
+    city: "California’s Central Valley",
+    sector: "General engineering & public works",
+    url: "https://ruizfamilyhardscapes.biz/",
+    image: "/images/cases/ruiz-home.jpg",
+    summary: "For Ruiz, I organized concrete, masonry and general engineering work around the jobs buyers actually need, with project photos and a direct way to reach the team.",
+    ranking: "Ruiz moved from 19th on November 17 to seventh on November 24, 2026, for “commercial concrete contractor kingsburg ca” in OpenSEO’s mobile Google results for Kingsburg.",
+    intro: "A buyer looking for commercial concrete in Kingsburg may never search for “general engineering.” I organized the Ruiz website so buyers across the Central Valley can start with the type of job they have.",
+    focus: "The family’s project photos show the scale and finish of its work. Giving concrete and masonry their own service information helps buyers decide which work to look at.",
+    decisions: [
+      { heading: "Use the words a buyer would use.", body: "Visitors can look for concrete or masonry alongside general engineering. They can then look through examples before describing their own project." },
+      { heading: "Show the region the crew serves.", body: "The site describes the Central Valley service area so a buyer can see where Ruiz works, including communities beyond Kingsburg." },
+      { heading: "Keep project inquiries within reach.", body: "We added a mobile phone shortcut and set up inquiry tracking so the team can distinguish a submitted request from a page visit." },
+    ],
+    takeaway: "A buyer can go from a specific search to examples of the crew’s work, then call Ruiz to discuss the site, scope and location of their job.",
+    relatedSlug: "aac-painters",
+    relatedName: "AAC Painters",
+  },
   unreelviews: {
+    summary: "I built the Fresno studio’s portfolio website. A business owner can choose one of Unreelviews’ films, watch it and contact the team about a project.",
+    reviewer: "Christian",
     name: "Unreelviews",
     title: "Website design for Unreelviews, a Fresno video studio.",
     description: "How Hexacomb designed and built the Unreelviews website to showcase the Fresno studio’s films and give prospective clients a direct way to get in touch.",
@@ -28,6 +72,8 @@ export const projectStories = {
     relatedName: "M5 Painting",
   },
   "m5-painting": {
+    summary: "I brought M5’s painting projects, credentials and estimate form together so a homeowner can go from looking at the work to asking for a price.",
+    reviewer: "M5 Painting",
     name: "M5 Painting",
     title: "A painting website with a clear path to an estimate.",
     description:
@@ -60,6 +106,8 @@ export const projectStories = {
     relatedName: "The Bug Dude Fresno",
   },
   "the-bug-dude": {
+    summary: "A homeowner who finds a rodent can open the rodent service page, check coverage and call or text the Fresno team from their phone.",
+    reviewer: "Bug Dude Fresno",
     name: "The Bug Dude Fresno",
     title: "Local pest-control information. Direct ways to get help.",
     description:

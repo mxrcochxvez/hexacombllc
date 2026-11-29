@@ -52,20 +52,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
   staticPages.push({
     url: `${baseUrl}/work`,
-    lastModified: "2026-11-04",
+    lastModified: "2026-11-28",
     changeFrequency: "monthly",
     priority: 0.9,
   });
   for (const path of [
     "/website-design",
     "/local-seo",
+    "/work/aac-painters",
+    "/work/ruiz-family-enterprises",
     "/work/unreelviews",
     "/work/m5-painting",
     "/work/the-bug-dude",
   ]) {
     staticPages.push({
       url: `${baseUrl}${path}`,
-      lastModified: ["/website-design", "/work/unreelviews"].includes(path) ? "2026-11-28" : "2026-11-04",
+      lastModified: "2026-11-28",
       changeFrequency: "monthly",
       priority: ["/website-design", "/local-seo"].includes(path) ? 0.9 : 0.7,
     });
