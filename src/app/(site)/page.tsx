@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import HomeIntro from "@/components/HomeIntro";
 import AgencyHome from "@/components/AgencyHome";
 import { pageSocialMetadata } from "@/lib/seo";
 // Refresh the hosted-blog previews periodically without rebuilding the site.
@@ -91,6 +92,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(services) }}
       />
+      <HomeIntro />
       <AgencyHome />
     </>
   );
