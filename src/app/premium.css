@@ -989,7 +989,7 @@ html[data-season="default"]
   content: "";
   position: absolute;
   inset: 0;
-  background: rgba(12, 17, 13, 0.66);
+  background: rgba(12, 17, 13, 0.78);
   pointer-events: none;
   z-index: 1;
 }
@@ -1023,7 +1023,7 @@ html[data-season="default"]
     font-size: clamp(3.2rem, 11vw, 5rem);
   }
   .premium-hero .premium-film::after {
-    background: rgba(12, 17, 13, 0.72);
+    background: rgba(12, 17, 13, 0.82);
   }
   .premium-hero .premium-film-control {
     right: 1.25rem;
