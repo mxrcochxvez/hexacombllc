@@ -507,10 +507,14 @@ html[data-season="default"] .hobro-deck-btn-solid {
   border-color: #242723;
 }
 html[data-season="default"] .hobro-price-card {
-  box-shadow: none;
-  background: #f3f1eb;
-  border: 1px solid #24272330;
+  background: #faf8f4;
+  border: 1px solid rgba(36, 39, 35, 0.15);
   border-radius: 0;
+}
+html[data-season="default"] .hobro-price-card-featured {
+  background: #242723;
+  border-color: #242723;
+  box-shadow: 0 24px 48px -28px rgba(36, 39, 35, 0.45);
 }
 html[data-season="default"] .blog-card__body > p {
   color: #565d52;

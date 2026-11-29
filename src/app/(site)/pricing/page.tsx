@@ -1,12 +1,13 @@
 import { pageSocialMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ArrowUpRight, Check, Minus } from "lucide-react";
 import { AgencyPageHero } from "@/components/AgencyPageHero";
 import CtaSection from "@/components/CtaSection";
 
 const title = "Website Design & Monthly Care Pricing (Fresno & Clovis)";
 const description =
-  "Straightforward monthly website care plans ($50–$120/mo) for hosting, updates, and local SEO—plus one-time custom website builds quoted clearly before work starts.";
+  "Straightforward monthly website care plans ($70–$200/mo) for hosting, updates, and ongoing local SEO—plus one-time custom website builds quoted clearly before work starts.";
 
 export const metadata: Metadata = {
   ...pageSocialMetadata("/pricing", `${title} | Hexacomb`, description),
@@ -33,23 +34,23 @@ const pricingSchema = {
         {
           "@type": "Offer",
           name: "Starter Website Care Plan",
-          price: "50",
+          price: "70",
           priceCurrency: "USD",
-          description: "Up to 5 pages, hosting, SSL, maintenance, search basics, accessibility, and email support.",
+          description: "Up to 5 pages, hosting, SSL, backups, maintenance, accessibility, and email support. Does not include ongoing SEO.",
         },
         {
           "@type": "Offer",
           name: "Growing Website Care Plan",
-          price: "70",
+          price: "120",
           priceCurrency: "USD",
           description: "Up to 10 pages, hosting, SSL, maintenance, simple website reporting, small monthly content updates, and quarterly check-in.",
         },
         {
           "@type": "Offer",
           name: "Established Website Care Plan",
-          price: "120",
+          price: "200",
           priceCurrency: "USD",
-          description: "Up to 10+ pages, ongoing local SEO improvements, inquiry tracking, more content updates, integrations, and monthly planning call.",
+          description: "Up to 10+ pages, ongoing local SEO and search improvements, inquiry tracking, more content updates, integrations, and monthly planning call.",
         },
       ],
     },
@@ -69,7 +70,7 @@ const pricingSchema = {
           name: "What does a care plan include?",
           acceptedAnswer: {
             "@type": "Answer",
-            text: "Every plan includes hosting, SSL, maintenance, backups and support. Starter covers the essentials. Growing adds simple reporting, small monthly content updates and a quarterly check-in. Established includes ongoing search improvements, inquiry tracking, more content updates, integrations and a monthly planning call.",
+            text: "Every plan includes hosting, SSL, maintenance, backups and support. Starter ($70/mo) covers the essentials and does not include ongoing SEO. Growing ($120/mo) adds simple reporting, small monthly content updates and a quarterly check-in. Established ($200/mo) includes ongoing local SEO and search improvements, inquiry tracking, more content updates, integrations and a monthly planning call.",
           },
         },
       ],
@@ -77,38 +78,74 @@ const pricingSchema = {
   ],
 };
 
-const tiers = [
+interface PricingTier {
+  name: string;
+  price: string;
+  note: string;
+  kicker?: string;
+  leadIn?: string;
+  features: string[];
+  excluded?: string[];
+  featured: boolean;
+}
+
+const tiers: PricingTier[] = [
   {
     name: "Starter",
-    price: "$50",
-    note: "Keep the website essentials handled.",
-    features: ["Up to 5 pages", "Search basics + accessibility", "Hosting, SSL + maintenance", "Contact form + email support"],
+    price: "$70",
+    note: "Keep the website essentials online, secure, and maintained.",
+    features: [
+      "Up to 5 pages",
+      "Hosting, SSL, backups + maintenance",
+      "Accessibility + launch setup",
+      "Contact form + email support",
+    ],
+    excluded: ["No ongoing SEO"],
     featured: false,
   },
   {
     name: "Growing",
-    price: "$70",
-    note: "Understand your website and keep it fresh.",
-    features: ["Everything in Starter, plus:", "Up to about 10 pages", "Simple website reporting", "Small monthly content updates", "Quarterly check-in"],
+    price: "$120",
+    note: "Understand how your site performs and keep content fresh.",
     kicker: "Most popular",
+    leadIn: "Everything in Starter, plus:",
+    features: [
+      "Up to about 10 pages",
+      "Simple website reporting",
+      "Small monthly content updates",
+      "Quarterly check-in",
+    ],
     featured: true,
   },
   {
     name: "Established",
-    price: "$120",
-    note: "Make steady improvements that support growth.",
-    features: ["Everything in Growing, plus:", "Ongoing search improvements", "Track customer inquiries", "More monthly content updates", "Integrations + monthly planning call"],
-    kicker: "Best for growing businesses",
-    featured: false,
-  },
-  {
-    name: "Enterprise",
-    price: "Custom",
-    note: "For larger or more complex businesses.",
-    features: ["More than one location or website", "Custom integrations + reporting", "Dedicated support + SLA", "Ongoing search improvements", "Track customer inquiries"],
+    price: "$200",
+    note: "Ongoing local SEO and steady improvements that drive leads.",
+    kicker: "Includes SEO",
+    leadIn: "Everything in Growing, plus:",
+    features: [
+      "Ongoing local SEO + search improvements",
+      "Track customer inquiries",
+      "More monthly content updates",
+      "Integrations + monthly planning call",
+    ],
     featured: false,
   },
 ];
+
+const enterpriseTier = {
+  name: "Enterprise",
+  kicker: "Multi-location & custom",
+  price: "Custom",
+  note: "For larger or multi-location businesses that need custom scope, dedicated support, and ongoing SEO.",
+  features: [
+    "More than one location or website",
+    "Custom integrations + reporting",
+    "Dedicated support + SLA",
+    "Ongoing local SEO + search improvements",
+    "Track customer inquiries",
+  ],
+};
 
 export default async function PricingPage({
   searchParams,
@@ -170,31 +207,93 @@ export default async function PricingPage({
                     : "hobro-price-card"
                 }
               >
-                {tier.kicker ? <span>{tier.kicker}</span> : null}
-                <h3>{tier.name}</h3>
-                <p>{tier.note}</p>
-                <strong>
-                  {tier.price}
-                  {tier.price !== "Custom" ? <small>/mo</small> : null}
-                </strong>
-                <ul>
-                  {tier.features.map((feature) => (
-                    <li key={feature}>{feature}</li>
-                  ))}
-                </ul>
-                <Link
-                  href={`?plan=${encodeURIComponent(tier.name)}#contact`}
-                  className={
-                    tier.featured
-                      ? "hobro-deck-btn hobro-deck-btn-solid"
-                      : "hobro-deck-btn"
-                  }
-                  data-track={`pricing_ask_${tier.name.toLowerCase()}`}
-                >
-                  Ask about {tier.name}
-                </Link>
+                <header className="hobro-price-head">
+                  <div className="hobro-price-title-row">
+                    <h3>{tier.name}</h3>
+                    {tier.kicker ? (
+                      <span className="hobro-price-badge">{tier.kicker}</span>
+                    ) : null}
+                  </div>
+                  <p>{tier.note}</p>
+                </header>
+
+                <div className="hobro-price-amount">
+                  <strong>
+                    {tier.price}
+                    <small>/mo</small>
+                  </strong>
+                  <span>Billed monthly · No annual lock-in</span>
+                </div>
+
+                <div className="hobro-price-body">
+                  {tier.leadIn ? (
+                    <p className="hobro-price-lead-in">{tier.leadIn}</p>
+                  ) : null}
+                  <ul className="hobro-price-features">
+                    {tier.features.map((feature) => (
+                      <li key={feature}>
+                        <Check size={15} strokeWidth={2.2} aria-hidden="true" />
+                        <span>{feature}</span>
+                      </li>
+                    ))}
+                    {tier.excluded?.map((item) => (
+                      <li key={item} className="hobro-price-excluded">
+                        <Minus size={15} strokeWidth={2} aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <footer className="hobro-price-foot">
+                  <Link
+                    href={`?plan=${encodeURIComponent(tier.name)}#contact`}
+                    className={
+                      tier.featured
+                        ? "hobro-price-cta hobro-price-cta-featured"
+                        : "hobro-price-cta"
+                    }
+                    data-track={`pricing_ask_${tier.name.toLowerCase()}`}
+                  >
+                    <span>Ask about {tier.name}</span>
+                    <ArrowUpRight size={16} aria-hidden="true" />
+                  </Link>
+                </footer>
               </article>
             ))}
+          </div>
+
+          <div className="hobro-price-enterprise-wrap">
+            <article className="hobro-price-enterprise">
+              <div className="hobro-price-enterprise-info">
+                <span className="hobro-price-enterprise-kicker">
+                  {enterpriseTier.kicker}
+                </span>
+                <div className="hobro-price-enterprise-heading">
+                  <h3>{enterpriseTier.name}</h3>
+                  <span className="hobro-price-enterprise-tag">
+                    {enterpriseTier.price}
+                  </span>
+                </div>
+                <p>{enterpriseTier.note}</p>
+                <Link
+                  href={`?plan=${encodeURIComponent(enterpriseTier.name)}#contact`}
+                  className="hobro-price-cta hobro-price-cta-enterprise"
+                  data-track="pricing_ask_enterprise"
+                >
+                  <span>Ask about {enterpriseTier.name}</span>
+                  <ArrowUpRight size={16} aria-hidden="true" />
+                </Link>
+              </div>
+              <ul className="hobro-price-features hobro-price-enterprise-list">
+                {enterpriseTier.features.map((feature) => (
+                  <li key={feature}>
+                    <Check size={15} strokeWidth={2.2} aria-hidden="true" />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+            </article>
           </div>
         </div>
       </section>
@@ -246,12 +345,14 @@ export default async function PricingPage({
               <h3>What does a care plan include?</h3>
               <p>
                 Every plan includes hosting, SSL, maintenance, backups and
-                support. Starter covers the essentials. Growing adds simple
-                reporting, small monthly content updates and a quarterly
-                check-in. Established includes ongoing search improvements,
-                inquiry tracking, more content updates, integrations and a
-                monthly planning call. Enterprise scope is agreed individually.
-                The plan details above show the current inclusions.
+                support. Starter ($70/mo) covers the essentials and does not
+                include ongoing SEO. Growing ($120/mo) adds simple reporting,
+                small monthly content updates and a quarterly check-in.
+                Established ($200/mo) includes ongoing local SEO and search
+                improvements, inquiry tracking, more content updates,
+                integrations and a monthly planning call. Enterprise scope is
+                agreed individually. The plan details above show the current
+                inclusions.
               </p>
             </div>
           </div>
