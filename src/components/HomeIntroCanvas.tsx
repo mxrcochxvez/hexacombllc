@@ -11,12 +11,12 @@ import {
   type RectBox,
 } from "./home-intro-shader";
 
-// Act 0: Paper sheet with "You've found your hive." (0 -> 1100ms hold, 1100 -> 1420ms dissolve)
-// Acts I-IV: Liquid ink cascade, shallow-water ripples, mold pour & clarify (1180ms -> 3400ms)
-const HOOK_HOLD_MS = 1100;
-const HOOK_END_MS = 1420;
-const FLUID_START_MS = 1180;
-const FLUID_DURATION_MS = 2220;
+// Act 0: Paper sheet with "You've found your hive." (0 -> 850ms hold, 850 -> 1120ms dissolve)
+// Acts I-IV: Liquid ink cascade, shallow-water ripples, mold pour & clarify (900ms -> 2650ms)
+const HOOK_HOLD_MS = 850;
+const HOOK_END_MS = 1120;
+const FLUID_START_MS = 900;
+const FLUID_DURATION_MS = 1750;
 const TOTAL_DURATION_MS = FLUID_START_MS + FLUID_DURATION_MS;
 const SKIP_FADE_MS = 180;
 const SIM_WIDTH = 512;
@@ -1200,7 +1200,7 @@ export default function HomeIntroCanvas() {
         // Keep fluid spread distance identical at faster pacing (3 substeps at 60fps, up to 6 on slow frames)
         const deltaT = Math.max(0, fluidT - prevFluidT);
         const substeps =
-          fluidT > 0 ? Math.max(1, Math.min(6, Math.ceil(deltaT / 0.0042))) : 1;
+          fluidT > 0 ? Math.max(1, Math.min(6, Math.ceil(deltaT / 0.004))) : 1;
 
         engine.stepAndRender(prevFluidT, fluidT, substeps);
         prevFluidT = fluidT;
