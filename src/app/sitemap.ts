@@ -59,12 +59,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const path of [
     "/website-design",
     "/local-seo",
+    "/work/unreelviews",
     "/work/m5-painting",
     "/work/the-bug-dude",
   ]) {
     staticPages.push({
       url: `${baseUrl}${path}`,
-      lastModified: "2026-11-04",
+      lastModified: ["/website-design", "/work/unreelviews"].includes(path) ? "2026-11-28" : "2026-11-04",
       changeFrequency: "monthly",
       priority: ["/website-design", "/local-seo"].includes(path) ? 0.9 : 0.7,
     });

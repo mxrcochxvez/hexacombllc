@@ -10,6 +10,7 @@ export type CaseStudy = {
   summary: string;
   city: string;
   isPreview?: boolean;
+  storyPath?: string;
   clientDescription: string;
   solutionDescription: string;
   highlights: string[];
@@ -58,6 +59,7 @@ export const clientCaseStudies: CaseStudy[] = [
   },
   {
     id: "unreelviews",
+    storyPath: "/work/unreelviews",
     title: "Unreelviews",
     liveUrl: "https://unreelviews.com/",
     imageSrc: "/images/cases/unreelviews-home.jpg",
@@ -77,6 +79,7 @@ export const clientCaseStudies: CaseStudy[] = [
   },
   {
     id: "thebugdude",
+    storyPath: "/work/the-bug-dude",
     title: "The Bug Dude Fresno",
     liveUrl: "https://www.thebugdudepestcontrol.com/",
     imageSrc: "/images/cases/thebugdude-home.jpg",
@@ -96,6 +99,7 @@ export const clientCaseStudies: CaseStudy[] = [
   },
   {
     id: "m5painting",
+    storyPath: "/work/m5-painting",
     title: "M5 Painting",
     liveUrl: "https://m5painting.com/",
     imageSrc: "/images/cases/m5painting-redesign-2026.jpg",

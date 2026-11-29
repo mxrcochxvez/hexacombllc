@@ -1,4 +1,32 @@
 export const projectStories = {
+  unreelviews: {
+    name: "Unreelviews",
+    title: "A Fresno film portfolio you can watch at your own pace.",
+    description: "See how Hexacomb built a website for Fresno video studio Unreelviews, from a skippable introduction and selected films to a direct project inquiry.",
+    city: "Fresno, California",
+    sector: "Video production & brand positioning",
+    url: "https://unreelviews.com/",
+    image: "/images/cases/unreelviews-home.jpg",
+    intro: "When someone is choosing a production studio, the first question is usually whether they like the work. For Unreelviews, I built the site around that decision. Visitors can watch selected films, see how the studio approaches a brief, then get in touch about a shoot.",
+    focus: "A first-time visitor might enjoy a cinematic introduction. A producer returning to show a colleague a particular film wants to get there quickly. A skip option gives both people control from the moment they arrive.",
+    decisions: [
+      {
+        heading: "Give each film its own playback controls.",
+        body: "A builder can play “A home taking shape,” a Clovis ADU film, while a pool contractor can open “A new perspective,” a brand story about pools and concrete. Each can go straight to an example that resembles the job they have in mind.",
+      },
+      {
+        heading: "Show what happens around the shoot.",
+        body: "The site walks prospective clients through strategy, production and launch. Someone who arrives looking for a camera crew can see where the studio also helps shape the message.",
+      },
+      {
+        heading: "Give viewers a way to brief the studio.",
+        body: "Practical FAQs and direct project inquiry links sit alongside the work. Once a visitor finds a film that feels right for their brand, they have a place to start the conversation.",
+      },
+    ],
+    takeaway: "The finished site serves two moments in the same buying decision. A visitor can judge the filmmaking for themselves and then learn what working with the Fresno team would involve.",
+    relatedSlug: "m5-painting",
+    relatedName: "M5 Painting",
+  },
   "m5-painting": {
     name: "M5 Painting",
     title: "A painting website with a clear path to an estimate.",

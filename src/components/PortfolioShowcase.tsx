@@ -75,16 +75,8 @@ export default function PortfolioShowcase() {
                       — {project.title} (opens in a new tab)
                     </span>
                   </a>
-                  {(project.id === "m5painting" ||
-                    project.id === "thebugdude") && (
-                    <Link
-                      className="portfolio-case-link"
-                      href={
-                        project.id === "m5painting"
-                          ? "/work/m5-painting"
-                          : "/work/the-bug-dude"
-                      }
-                    >
+                  {project.storyPath && (
+                    <Link className="portfolio-case-link" href={project.storyPath}>
                       Read the {project.title} project story
                     </Link>
                   )}

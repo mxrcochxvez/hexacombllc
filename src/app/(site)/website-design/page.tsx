@@ -7,7 +7,7 @@ import { testimonials } from "@/lib/testimonials";
 
 const title = "Website Design for Fresno & Clovis Businesses";
 const description =
-  "Custom website design for Fresno and Clovis businesses. See Hexacomb’s work for contractors and an insurance broker, and how we build local SEO into a new site.";
+  "Custom website design for Fresno and Clovis businesses. Explore the Unreelviews film studio case study and see how local clients go from browsing to an inquiry.";
 export const metadata: Metadata = {
   title,
   description,
@@ -239,6 +239,27 @@ export default function WebsiteDesignPage() {
             </p>
           </article>
         </div>
+        <h2>Inside the Unreelviews <em>website build.</em></h2>
+        <figure className="project-screen">
+          <Link href="/work/unreelviews">
+            <Image
+              src="/images/cases/unreelviews-home.jpg"
+              alt="Explore the Unreelviews website case study"
+              width={1200}
+              height={770}
+              sizes="(max-width: 800px) 100vw, 82rem"
+            />
+          </Link>
+        </figure>
+        <p className="service-intro">
+          For Unreelviews, a Fresno video production studio, the films had to
+          speak first. I gave visitors a way to skip the intro, pick a film like the
+          Clovis ADU feature and control playback. Once they’ve seen the work, they can explore how
+          the team plans a shoot and ask about their own project.
+        </p>
+        <Link href="/work/unreelviews" className="premium-text-link">
+          Read the Unreelviews case study →
+        </Link>
         <h2>Selected website projects</h2>
         <div className="service-projects">
           <article>
