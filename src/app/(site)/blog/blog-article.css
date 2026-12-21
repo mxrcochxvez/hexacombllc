@@ -65,6 +65,16 @@
   text-transform: uppercase;
 }
 
+.site-chrome .hobro-page .blog-article__byline a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-chrome .hobro-page .blog-article__byline a:hover {
+  color: var(--article-link-hover);
+}
+
 .site-chrome .hobro-page .blog-article__header h1 {
   max-width: none;
   margin: 0 0 1rem;

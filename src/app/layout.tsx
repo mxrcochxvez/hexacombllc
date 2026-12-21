@@ -31,37 +31,37 @@ const sitePhone = "+1-559-492-7402";
 const siteDescription =
   "Hexacomb LLC is a marketing agency focused on websites for Fresno and Clovis small businesses. Website design, local SEO, analytics, and ongoing care that help turn visitors into customers.";
 
+// Site-wide entity graph (audit fix 01, 2026-12-20). geo and priceRange stay
+// out until they are confirmed and visible on the site.
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": ["Organization", "ProfessionalService"],
+      "@type": ["ProfessionalService", "Organization"],
       "@id": `${siteUrl}/#organization`,
       name: "Hexacomb LLC",
-      url: siteUrl,
-      logo: `${siteUrl}/hexacomb_logo_wordmark.png`,
+      url: `${siteUrl}/`,
+      logo: {
+        "@type": "ImageObject",
+        "@id": `${siteUrl}/#logo`,
+        url: `${siteUrl}/hexacomb_logo_wordmark.png`,
+      },
       image: `${siteUrl}/hexacomb_logo_wordmark.png`,
       description: siteDescription,
       email: "marco@hexacombllc.com",
       telephone: sitePhone,
-      founder: { "@id": `${siteUrl}/#marco` },
       address: {
         "@type": "PostalAddress",
         addressLocality: "Clovis",
         addressRegion: "CA",
         addressCountry: "US",
       },
-      geo: {
-        "@type": "GeoCoordinates",
-        latitude: 36.8252,
-        longitude: -119.7029,
-      },
-      priceRange: "$$",
       areaServed: [
-        "Fresno, California",
-        "Clovis, California",
-        "California Central Valley",
+        { "@type": "City", name: "Fresno" },
+        { "@type": "City", name: "Clovis" },
+        { "@type": "AdministrativeArea", name: "California Central Valley" },
       ],
+      founder: { "@id": `${siteUrl}/#marco` },
     },
     {
       "@type": "Person",
@@ -74,9 +74,8 @@ const structuredData = {
     {
       "@type": "WebSite",
       "@id": `${siteUrl}/#website`,
-      url: siteUrl,
+      url: `${siteUrl}/`,
       name: "Hexacomb",
-      description: siteDescription,
       publisher: { "@id": `${siteUrl}/#organization` },
       inLanguage: "en-US",
     },

@@ -16,6 +16,30 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://hexacombllc.com/pricing" },
 };
 
+const carePlanSchema = [
+  {
+    id: "starter",
+    name: "Starter",
+    price: 70,
+    description:
+      "Up to 5 pages, hosting, SSL, backups, maintenance, accessibility, and email support. Does not include ongoing SEO.",
+  },
+  {
+    id: "growing",
+    name: "Growing",
+    price: 120,
+    description:
+      "Up to 10 pages, hosting, SSL, maintenance, simple website reporting, small monthly content updates, and quarterly check-in.",
+  },
+  {
+    id: "established",
+    name: "Established",
+    price: 200,
+    description:
+      "Up to 10+ pages, ongoing local SEO and search improvements, inquiry tracking, more content updates, integrations, and monthly planning call.",
+  },
+];
+
 const pricingSchema = {
   "@context": "https://schema.org",
   "@graph": [
@@ -26,34 +50,28 @@ const pricingSchema = {
         { "@type": "ListItem", position: 2, name: "Pricing", item: "https://hexacombllc.com/pricing" },
       ],
     },
-    {
-      "@type": "OfferCatalog",
-      name: "Hexacomb Website Care Plans",
+    // Care plans as Services with monthly UnitPriceSpecification (audit fix 02b).
+    ...carePlanSchema.map(({ id, name, price, description }) => ({
+      "@type": "Service",
+      "@id": `https://hexacombllc.com/pricing#${id}`,
+      name: `${name} Website Care Plan`,
+      serviceType: "Website hosting and care",
+      provider: { "@id": "https://hexacombllc.com/#organization" },
       url: "https://hexacombllc.com/pricing",
-      itemListElement: [
-        {
-          "@type": "Offer",
-          name: "Starter Website Care Plan",
-          price: "70",
+      description,
+      offers: {
+        "@type": "Offer",
+        url: "https://hexacombllc.com/pricing",
+        priceCurrency: "USD",
+        priceSpecification: {
+          "@type": "UnitPriceSpecification",
+          price,
           priceCurrency: "USD",
-          description: "Up to 5 pages, hosting, SSL, backups, maintenance, accessibility, and email support. Does not include ongoing SEO.",
+          unitCode: "MON",
+          billingDuration: 1,
         },
-        {
-          "@type": "Offer",
-          name: "Growing Website Care Plan",
-          price: "120",
-          priceCurrency: "USD",
-          description: "Up to 10 pages, hosting, SSL, maintenance, simple website reporting, small monthly content updates, and quarterly check-in.",
-        },
-        {
-          "@type": "Offer",
-          name: "Established Website Care Plan",
-          price: "200",
-          priceCurrency: "USD",
-          description: "Up to 10+ pages, ongoing local SEO and search improvements, inquiry tracking, more content updates, integrations, and monthly planning call.",
-        },
-      ],
-    },
+      },
+    })),
     {
       "@type": "FAQPage",
       mainEntity: [
