@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import Script from "next/script";
 import { Geologica, Instrument_Serif } from "next/font/google";
 import "./brand.css";
 import "./globals.css";
@@ -27,6 +27,7 @@ const instrument = Instrument_Serif({
 });
 
 const siteUrl = "https://hexacombllc.com";
+const GA_ID = "G-3JYGDR8ZVE";
 const sitePhone = "+1-559-492-7402";
 const siteDescription =
   "Hexacomb LLC is a marketing agency focused on websites for Fresno and Clovis small businesses. Website design, local SEO, analytics, and ongoing care that help turn visitors into customers.";
@@ -187,7 +188,19 @@ export default function RootLayout({
           <UtmCapture />
         </Suspense>
         {children}
-        <GoogleAnalytics gaId="G-3JYGDR8ZVE" />
+        {/* GA4 loads during browser idle after the page, with no <head> preload,
+            so it never competes with the hero poster (LCP). */}
+        <Script id="ga-init" strategy="lazyOnload">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', '${GA_ID}');`}
+        </Script>
+        <Script
+          id="ga-gtag"
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+          strategy="lazyOnload"
+        />
       </body>
     </html>
   );

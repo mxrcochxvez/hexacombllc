@@ -1,14 +1,19 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { afterPagePaint } from "@/lib/deferred-media";
 
 export default function PremiumHeroVideo({
   src,
   poster,
+  posterWidth,
+  posterHeight,
+  posterSources = [],
 }: {
   src: string | null;
   poster: string | null;
+  posterWidth: number;
+  posterHeight: number;
+  posterSources?: { type: string; srcSet: string }[];
 }) {
   const ref = useRef<HTMLVideoElement>(null);
   const cancelAutoplay = useRef(() => {});
@@ -17,12 +22,16 @@ export default function PremiumHeroVideo({
   const [muted, setMuted] = useState(true);
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    // Phones keep the poster only: the ~2.5 MB film loads when tapped.
+    const smallScreen = matchMedia("(max-width: 800px)");
     const connection = (
       navigator as Navigator & { connection?: { saveData?: boolean } }
     ).connection;
+    const canAutoplay = () =>
+      !motion.matches && !smallScreen.matches && !connection?.saveData;
     const update = () => {
       cancelAutoplay.current();
-      const shouldPlay = !motion.matches && !connection?.saveData;
+      const shouldPlay = canAutoplay();
       if (!shouldPlay) {
         ref.current?.pause();
         setEnabled(false);
@@ -31,14 +40,16 @@ export default function PremiumHeroVideo({
       }
       // Let the poster and page finish loading/painting before downloading film.
       cancelAutoplay.current = afterPagePaint(window, () => {
-        if (!motion.matches && !connection?.saveData) setEnabled(true);
+        if (canAutoplay()) setEnabled(true);
       });
     };
     update();
     motion.addEventListener("change", update);
+    smallScreen.addEventListener("change", update);
     return () => {
       cancelAutoplay.current();
       motion.removeEventListener("change", update);
+      smallScreen.removeEventListener("change", update);
     };
   }, []);
   useEffect(() => {
@@ -68,22 +79,28 @@ export default function PremiumHeroVideo({
   return (
     <div className="premium-film">
       {poster && (
-        <Image
-          src={poster}
-          alt=""
-          fill
-          loading="eager"
-          fetchPriority="high"
-          unoptimized
-          sizes="100vw"
-          className="premium-film-poster"
-        />
+        <picture>
+          {posterSources.map((source) => (
+            <source key={source.type} type={source.type} srcSet={source.srcSet} sizes="100vw" />
+          ))}
+          {/* A plain <picture> serves the pre-built AVIF/WebP posters directly;
+              next/image would route them through the image optimizer. */}
+          <img
+            src={poster}
+            alt=""
+            width={posterWidth}
+            height={posterHeight}
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
+            className="premium-film-poster"
+          />
+        </picture>
       )}
       {src && (
         <video
           ref={ref}
           src={enabled ? src : undefined}
-          poster={poster ?? undefined}
           autoPlay={enabled}
           muted={muted}
           loop

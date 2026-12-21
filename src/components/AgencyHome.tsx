@@ -99,7 +99,13 @@ export default function AgencyHome() {
             No technical brief needed. Talk directly with Marco Chavez.
           </p>
         </div>
-        <PremiumHeroVideo src={heroMedia.src} poster={heroMedia.poster} />
+        <PremiumHeroVideo
+          src={heroMedia.src}
+          poster={heroMedia.poster}
+          posterWidth={heroMedia.posterWidth}
+          posterHeight={heroMedia.posterHeight}
+          posterSources={heroMedia.posterSources}
+        />
       </section>
 
       <aside className="home-audit-banner" aria-labelledby="home-audit-heading">
