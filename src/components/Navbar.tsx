@@ -39,6 +39,22 @@ export default function Navbar() {
             Contact <ArrowIcon />
           </Link>
         </nav>
+        <a
+          className="premium-nav-call"
+          href="tel:+15594927402"
+          data-phone-location="header"
+          aria-label="Call (559) 492-7402"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none">
+            <path
+              d="M5 3h3.5l1.8 4.5-2.3 1.4a11 11 0 0 0 7.1 7.1l1.4-2.3L21 15.5V19a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+          </svg>
+          Call
+        </a>
         <details className="premium-mobile-nav">
           <summary>
             Menu <span aria-hidden="true">+</span>

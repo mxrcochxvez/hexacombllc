@@ -62,12 +62,14 @@ export default function AgencyHome() {
     <main id="main-content" className="premium-home hobro-page">
       <section className="premium-hero" aria-labelledby="home-title">
         <div className="premium-hero-copy premium-shell">
-          <p className="premium-eyebrow">HEXACOMB · BUILT IN CLOVIS FOR LOCAL BUSINESS</p>
-          <h1 id="home-title">
+          <h1 id="home-title" className="premium-hero-title">
+            Website design and local SEO for Clovis and Fresno businesses
+          </h1>
+          <p className="premium-hero-slogan">
             Outshine the big guys.
             <br />
             <em>Stay proudly local.</em>
-          </h1>
+          </p>
           <p className="premium-lead">
             You know your customers better than any national chain. I build
             premium websites that show why your business deserves the call,
@@ -81,6 +83,14 @@ export default function AgencyHome() {
             <Link className="premium-button" href="#contact" data-track="homepage_hero_quote">
               Talk about your website <ArrowIcon />
             </Link>
+            <a
+              className="premium-call-button"
+              href="tel:+15594927402"
+              data-phone-location="hero"
+              data-track="homepage_hero_call"
+            >
+              Call (559) 492-7402
+            </a>
             <Link className="premium-text-link" href="#work" data-track="homepage_hero_work">
               See websites I’ve built <ArrowIcon />
             </Link>

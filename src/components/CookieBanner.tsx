@@ -24,33 +24,27 @@ export default function CookieBanner() {
 
   if (!visible) return null;
 
+  // Plain CSS classes (globals.css): this app does not load Tailwind utilities.
   return (
     <div
       ref={bannerRef}
-      className="cookie-banner fixed inset-x-0 bottom-0 z-[60] border-t border-border bg-canvas p-4 shadow-[0_-8px_30px_oklch(22%_0.025_265/0.08)] sm:p-5"
+      className="cookie-banner"
       role="dialog"
       aria-live="polite"
       aria-label="Cookie consent"
       tabIndex={-1}
     >
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-        <p className="text-sm leading-relaxed text-ink-muted">
+      <div className="cookie-banner-inner">
+        <p className="cookie-banner-text">
           We use cookies to analyze site traffic. By clicking Accept, you consent to our use of
           cookies.
         </p>
-        <div className="flex shrink-0 gap-2">
-          <button
-            type="button"
-            onClick={() => setConsent("accepted")}
-            className="min-h-[44px] min-w-[44px] rounded-md bg-accent px-4 py-2 font-display text-sm font-semibold text-canvas hover:bg-accent-hover"
-          >
+        {/* Accept and Decline share one style so neither choice is pushed. */}
+        <div className="cookie-banner-actions">
+          <button type="button" className="cookie-banner-button" onClick={() => setConsent("accepted")}>
             Accept
           </button>
-          <button
-            type="button"
-            onClick={() => setConsent("declined")}
-            className="min-h-[44px] min-w-[44px] rounded-md border border-border px-4 py-2 font-display text-sm font-medium text-ink hover:bg-surface"
-          >
+          <button type="button" className="cookie-banner-button" onClick={() => setConsent("declined")}>
             Decline
           </button>
         </div>

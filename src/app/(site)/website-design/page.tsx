@@ -142,20 +142,27 @@ export default function WebsiteDesignPage() {
           you work and how to hire you. You work directly with me on the
           design, the words and the build.
         </p>
+        <div className="premium-actions service-hero-actions">
+          <Link href="#contact" className="premium-button">
+            Request a website quote
+          </Link>
+          <a
+            href="tel:+15594927402"
+            className="premium-call-button"
+            data-phone-location="website-design-hero"
+          >
+            Call (559) 492-7402
+          </a>
+          <Link href="#local-work" className="premium-text-link">
+            See local examples
+          </Link>
+        </div>
         <p className="service-support">
           We start with a straightforward conversation, agree on the build
           and its price, and design around what your customers need to see.
           Hosting and ongoing care are separate, so you can choose the support
           that fits as your business grows.
         </p>
-        <div className="premium-actions">
-          <Link href="#contact" className="premium-button">
-            Request a website quote
-          </Link>
-          <Link href="#local-work" className="premium-text-link">
-            See local examples
-          </Link>
-        </div>
       </header>
       <section className="service-band" aria-labelledby="scope-heading">
         <div className="premium-shell">

@@ -165,31 +165,6 @@ body:has(.site-chrome) {
   color: var(--site-accent);
 }
 
-/* ── Cookie banner ── */
-.site-chrome .cookie-banner {
-  background: #10101d;
-  border-color: var(--site-line);
-  color: var(--site-muted);
-  box-shadow: 0 -18px 40px -28px #000;
-}
-
-.site-chrome .cookie-banner p {
-  color: var(--site-muted);
-}
-
-.site-chrome .cookie-banner button[type="button"]:first-of-type {
-  color: var(--site-cta-ink);
-  background: var(--site-cta);
-  border-radius: 99px;
-}
-
-.site-chrome .cookie-banner button[type="button"]:last-of-type {
-  color: var(--site-ink);
-  border-color: var(--site-line);
-  background: transparent;
-  border-radius: 99px;
-}
-
 /* ── Shared page language ── */
 .site-chrome .growth-page,
 .site-chrome .blog-index,

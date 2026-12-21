@@ -191,6 +191,18 @@ export default async function PricingPage({
               secure, and maintained. Higher plans include more updates,
               simple reporting, and ongoing help with search visibility.
             </p>
+            <div className="premium-actions pricing-hero-actions">
+              <Link href="#contact" className="premium-button" data-track="pricing_hero_quote">
+                Talk about a plan
+              </Link>
+              <a
+                href="tel:+15594927402"
+                className="premium-call-button"
+                data-phone-location="pricing-hero"
+              >
+                Call (559) 492-7402
+              </a>
+            </div>
             <p>
               <strong>Need a new website first?</strong> That is a one-time
               build, quoted in one call. Most small-business sites launch in a
