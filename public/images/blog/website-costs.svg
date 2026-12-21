@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="340" viewBox="0 0 680 340" role="img" aria-labelledby="title desc">
+<title id="title">What Hexacomb care costs over time</title>
+<desc id="desc">Add the build quote once. Starter is $70 a month, Growing $120 and Established $200. The columns show cumulative care fees.</desc>
+<rect width="680" height="340" rx="12" fill="#edf0e6"/>
+<g font-family="Arial,sans-serif" fill="#192f27">
+<text x="26" y="48" font-size="29" font-weight="bold">What will I spend on care?</text>
+<text x="26" y="81" font-size="19">Your one-time build quote is separate.</text>
+<g font-size="19" font-weight="bold"><text x="26" y="136">Plan</text><text x="310" y="136">12 months</text><text x="505" y="136">24 months</text></g>
+<path d="M26 151h628M26 209h628M26 265h628" stroke="#bcc9b8"/>
+<g font-size="22"><text x="26" y="190">Starter · $70/mo</text><text x="310" y="190">$840</text><text x="505" y="190">$1,680</text>
+<text x="26" y="246">Growing · $120/mo</text><text x="310" y="246">$1,440</text><text x="505" y="246">$2,880</text>
+<text x="26" y="303">Established · $200/mo</text><text x="310" y="303">$2,400</text><text x="505" y="303">$4,800</text></g></g></svg>

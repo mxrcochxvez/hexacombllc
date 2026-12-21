@@ -31,6 +31,12 @@ function inline(text: string): ReactNode[] {
   return output;
 }
 
+function tableCells(row: string): string[] {
+  return row.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((cell) => cell.trim());
+}
+
+const tableDivider = /^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/;
+
 export function MarkdownContent({ markdown }: { markdown: string }) {
   const lines = markdown.replace(/\r\n/g, "\n").split("\n");
   const blocks: ReactNode[] = [];
@@ -65,6 +71,29 @@ export function MarkdownContent({ markdown }: { markdown: string }) {
       index += 1;
       continue;
     }
+    if (line.trim().startsWith("|") && tableDivider.test(lines[index + 1]?.trim() ?? "")) {
+      const header = tableCells(line);
+      const rows: string[][] = [];
+      index += 2;
+      while (index < lines.length && lines[index].trim().startsWith("|")) { rows.push(tableCells(lines[index])); index += 1; }
+      blocks.push(
+        <div className="blog-table" key={`table-${index}`}>
+          <table>
+            <thead><tr>{header.map((cell, cellIndex) => <th scope="col" key={cellIndex}>{inline(cell)}</th>)}</tr></thead>
+            <tbody>
+              {rows.map((row, rowIndex) => (
+                <tr key={rowIndex}>
+                  {row.map((cell, cellIndex) => cellIndex === 0
+                    ? <th scope="row" key={cellIndex}>{inline(cell)}</th>
+                    : <td key={cellIndex}>{inline(cell)}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>,
+      );
+      continue;
+    }
     if (line.startsWith("> ")) { blocks.push(<blockquote key={`quote-${index}`}>{inline(line.slice(2))}</blockquote>); index += 1; continue; }
     if (/^[-*]\s+/.test(line)) {
       const items: string[] = [];
@@ -80,7 +109,7 @@ export function MarkdownContent({ markdown }: { markdown: string }) {
     }
     const paragraph = [line.trim()];
     index += 1;
-    while (index < lines.length && lines[index].trim() && !/^(#{2,6})\s+|^```|^> |^[-*]\s+|^\d+\.\s+|^---+$|^!\[[^\]]*\]\([^)]+\)$/.test(lines[index])) { paragraph.push(lines[index].trim()); index += 1; }
+    while (index < lines.length && lines[index].trim() && !/^(#{2,6})\s+|^```|^> |^[-*]\s+|^\d+\.\s+|^---+$|^!\[[^\]]*\]\([^)]+\)$|^\s*\|/.test(lines[index])) { paragraph.push(lines[index].trim()); index += 1; }
     blocks.push(<p key={`p-${index}`}>{inline(paragraph.join(" "))}</p>);
   }
   return <div className="blog-prose">{blocks}</div>;
