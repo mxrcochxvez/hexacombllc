@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import ArrowIcon from "@/components/ArrowIcon";
 import { BLOG_URL } from "@/lib/blogNavigation";
-import { getLatestExternalBlogPosts } from "@/lib/externalBlog";
+import { getBlogCover, isUnoptimizedCover } from "@/lib/blogCover";
+import { listPublishedBlogPosts } from "@/lib/convex";
 import "./BlogPreview.css";
 
 function BlogHeading() {
@@ -35,8 +36,38 @@ export function BlogPreviewFallback() {
   );
 }
 
+type PreviewPost = {
+  title: string;
+  description: string;
+  url: string;
+  imageUrl?: string;
+  imageUnoptimized: boolean;
+  publishedAt?: number;
+};
+
+/** Newest published posts from the apex /blog (Convex). Never throws. */
+async function getLatestBlogPosts(): Promise<PreviewPost[]> {
+  try {
+    const posts = await listPublishedBlogPosts(3);
+    return posts.map((post) => {
+      const cover = getBlogCover(post);
+      return {
+        title: post.title,
+        description: post.excerpt,
+        url: `/blog/${post.slug}`,
+        imageUrl: cover?.url,
+        imageUnoptimized: cover ? isUnoptimizedCover(cover.url) : false,
+        publishedAt: post.publishedAt ?? post.createdAt,
+      };
+    });
+  } catch (error) {
+    console.warn("Blog previews are unavailable; keeping the blog link visible.", error);
+    return [];
+  }
+}
+
 export default async function BlogPreview() {
-  const posts = await getLatestExternalBlogPosts();
+  const posts = await getLatestBlogPosts();
   if (!posts.length) return <BlogPreviewFallback />;
 
   return (
@@ -49,7 +80,12 @@ export default async function BlogPreview() {
             const hasDate = date && !Number.isNaN(date.getTime());
             return (
               <article className="premium-blog-article" key={post.url}>
-                <Link href={post.url} className="premium-blog-image-link" tabIndex={-1} aria-hidden="true">
+                <Link
+                  href={post.url}
+                  className="premium-blog-image-link"
+                  tabIndex={-1}
+                  aria-label={post.title}
+                >
                   {post.imageUrl ? (
                     <Image
                       src={post.imageUrl}
@@ -57,7 +93,7 @@ export default async function BlogPreview() {
                       width={720}
                       height={480}
                       sizes="(max-width: 720px) 100vw, (max-width: 1050px) 50vw, 33vw"
-                      unoptimized
+                      unoptimized={post.imageUnoptimized}
                     />
                   ) : (
                     <span className="premium-blog-image-placeholder" aria-hidden="true">H /</span>
@@ -69,7 +105,7 @@ export default async function BlogPreview() {
                   </p>
                   <h3><Link href={post.url}>{post.title}</Link></h3>
                   {post.description ? <p className="premium-blog-excerpt">{post.description}</p> : null}
-                  <Link className="premium-text-link" href={post.url}>
+                  <Link className="premium-text-link" href={post.url} aria-label={`Read article: ${post.title}`}>
                     Read article <ArrowIcon />
                   </Link>
                 </div>

@@ -382,9 +382,9 @@ export default function WebsiteDesignPage() {
             copy and image needs, forms, integrations and special functionality.
             We agree on the scope and quote before work starts. The one-time
             build is separate from ongoing hosting and care. Read our{" "}
-            <a href="https://blog.hexacombllc.com/guides/small-business-website-cost-fresno-clovis/">
+            <Link href="/blog/small-business-website-cost-fresno-clovis">
               Fresno and Clovis website pricing guide
-            </a>{" "}
+            </Link>{" "}
             for a breakdown of build costs.{" "}
             <Link href="/pricing">See current care plans</Link> or{" "}
             <Link href="#contact">request a website quote</Link>.

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import HomeIntro from "@/components/HomeIntro";
 import AgencyHome from "@/components/AgencyHome";
 import { pageSocialMetadata } from "@/lib/seo";
-// Refresh the hosted-blog previews periodically without rebuilding the site.
+// Refresh the latest-posts preview periodically without rebuilding the site.
 export const revalidate = 3600;
 
 const title = "Fresno & Clovis Web Design & Local SEO Agency";

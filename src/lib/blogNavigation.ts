@@ -1,8 +1,7 @@
 /**
- * Destination for public "Insights" navigation links.
+ * Destination for public "Blog" navigation links.
  *
- * Baby Love Growth AI is publishing at the external subdomain for now.
- * Change this to "/blog" to restore Hexacomb's built-in blog as the
- * public navigation destination; the legacy pages and editor stay intact.
+ * The blog lives on the apex domain at /blog (posts stored in Convex).
+ * The old blog subdomain is retired and 301-redirects here at Cloudflare.
  */
-export const BLOG_URL = "https://blog.hexacombllc.com";
+export const BLOG_URL = "/blog";
