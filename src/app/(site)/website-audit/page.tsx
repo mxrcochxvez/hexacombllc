@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown, Gauge, MousePointer2, Search, ShieldCheck } from "lucide-react";
 import CtaSection from "@/components/CtaSection";
+import RelatedGuides from "@/components/RelatedGuides";
 import WebsiteAuditTool from "@/components/WebsiteAuditTool";
 
 const title = "Free Website & SEO Audit Tool for Small Businesses";
@@ -134,6 +135,10 @@ export default function WebsiteAuditPage() {
           </div>
         </div>
       </section>
+      <RelatedGuides
+        hub="website-audit"
+        intro="Common problems the audit turns up, and how to fix them."
+      />
       <CtaSection />
     </main>
   );

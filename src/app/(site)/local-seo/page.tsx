@@ -4,6 +4,7 @@ import Image from "next/image";
 import ProjectProof from "@/components/ProjectProof";
 import { projectStories, type ProjectStorySlug } from "@/lib/project-stories";
 import AgencyContact from "@/components/AgencyContact";
+import RelatedGuides from "@/components/RelatedGuides";
 import { pageSocialMetadata } from "@/lib/seo";
 
 const title = "Local SEO for Clovis & Fresno Businesses";
@@ -254,6 +255,10 @@ export default function LocalSeoPage() {
           </article>
         </div>
       </section>
+      <RelatedGuides
+        hub="local-seo"
+        intro="Small things you can do this week to show up for nearby searches."
+      />
       <AgencyContact initialMessage="I'm interested in local SEO. Here is my website, what I do, and where I serve customers: " />
     </main>
   );

@@ -10,6 +10,7 @@ import {
   isUnoptimizedCover,
   stripLeadingCoverImage,
 } from "@/lib/blogCover";
+import { hubForPost } from "@/lib/blogHubs";
 import { getPublishedBlogPost } from "@/lib/convex";
 import "../blog-article.css";
 
@@ -63,6 +64,7 @@ export default async function BlogPostPage({ params }: Props) {
   if (!post) notFound();
   const published = new Date(post.publishedAt ?? post.createdAt);
   const cover = getBlogCover(post);
+  const hub = hubForPost(post.slug);
   const postUrl = `${siteUrl}/blog/${post.slug}`;
   const imageUrl = cover ? new URL(cover.url, siteUrl).href : undefined;
   // BlogPosting + BreadcrumbList pattern from audit fix 02a: Person author and
@@ -157,6 +159,12 @@ export default async function BlogPostPage({ params }: Props) {
         aria-label="Website design help"
       >
         <h2>Put the ideas to work.</h2>
+        {hub ? (
+          <p className="service-support">
+            This guide is part of our advice on{" "}
+            <Link href={hub.href}>{hub.label.charAt(0).toLowerCase() + hub.label.slice(1)}</Link>.
+          </p>
+        ) : null}
         <p className="service-support">
           Explore{" "}
           <Link href="/website-design">

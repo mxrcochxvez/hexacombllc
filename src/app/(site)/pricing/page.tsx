@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowUpRight, Check, Minus } from "lucide-react";
 import { AgencyPageHero } from "@/components/AgencyPageHero";
 import CtaSection from "@/components/CtaSection";
+import RelatedGuides from "@/components/RelatedGuides";
 
 const title = "Website Care Plans: $70-$200/mo (Fresno & Clovis)";
 const description =
@@ -388,6 +389,10 @@ export default async function PricingPage({
           </div>
         </div>
       </section>
+      <RelatedGuides
+        hub="pricing"
+        intro="What a website costs to build and keep running, and what you own if you leave."
+      />
       <CtaSection initialMessage={planMessage} />
     </main>
   );

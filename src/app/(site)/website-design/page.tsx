@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import AgencyContact from "@/components/AgencyContact";
+import RelatedGuides from "@/components/RelatedGuides";
 import { pageSocialMetadata } from "@/lib/seo";
 import { testimonials } from "@/lib/testimonials";
 
@@ -441,6 +442,10 @@ export default function WebsiteDesignPage() {
           </div>
         </div>
       </section>
+      <RelatedGuides
+        hub="website-design"
+        intro="Short, practical reads on what customers look for before they call."
+      />
       <AgencyContact />
     </main>
   );
