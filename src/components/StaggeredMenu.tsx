@@ -92,12 +92,15 @@ export function StaggeredMenu({
 
   const lenis = useLenis();
   const lenisRef = useRef(lenis);
-  lenisRef.current = lenis;
-
   const onMenuOpenRef = useRef(onMenuOpen);
   const onMenuCloseRef = useRef(onMenuClose);
-  onMenuOpenRef.current = onMenuOpen;
-  onMenuCloseRef.current = onMenuClose;
+
+  // Keep the latest values for animation callbacks without writing refs during render.
+  useEffect(() => {
+    lenisRef.current = lenis;
+    onMenuOpenRef.current = onMenuOpen;
+    onMenuCloseRef.current = onMenuClose;
+  }, [lenis, onMenuOpen, onMenuClose]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
