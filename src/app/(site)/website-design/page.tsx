@@ -7,7 +7,7 @@ import { testimonials } from "@/lib/testimonials";
 
 const title = "Website Design for Fresno & Clovis Businesses";
 const description =
-  "Custom website design for Fresno and Clovis businesses. Explore the Unreelviews film studio case study and see how local clients go from browsing to an inquiry.";
+  "Custom websites for Fresno and Clovis businesses, built to turn visitors into inquiries. See the Unreelviews film studio case study and how the process works.";
 export const metadata: Metadata = {
   title,
   description,

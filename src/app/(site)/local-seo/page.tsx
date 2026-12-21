@@ -6,9 +6,9 @@ import { projectStories, type ProjectStorySlug } from "@/lib/project-stories";
 import AgencyContact from "@/components/AgencyContact";
 import { pageSocialMetadata } from "@/lib/seo";
 
-const title = "Local SEO to Reach Customers in Clovis & Fresno";
+const title = "Local SEO for Clovis & Fresno Businesses";
 const description =
-  "Reach customers searching for your services in Clovis and Fresno. See five Central Valley client projects, including local search results for painters and contractors.";
+  "Service pages, Google Business Profile alignment and ongoing local SEO for Central Valley businesses, with dated ranking results from client projects.";
 
 export const metadata: Metadata = {
   title,

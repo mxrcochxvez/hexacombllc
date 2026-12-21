@@ -7,7 +7,7 @@ import CtaSection from "@/components/CtaSection";
 const pageUrl = "https://hexacombllc.com/human-rights";
 const pageTitle = "Web Design for Human Rights & Nonprofits";
 const pageDescription =
-  "Websites for human rights organizations and nonprofits, built by Marco at Hexacomb. Tell your story and make it easier for people to donate, volunteer or help.";
+  "Websites for human rights organizations and nonprofits that tell your story and make it easier for people to donate, volunteer or help. Built by Marco Chavez.";
 
 export const metadata: Metadata = {
   title: pageTitle,

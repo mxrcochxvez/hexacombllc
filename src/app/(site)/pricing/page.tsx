@@ -5,9 +5,9 @@ import { ArrowUpRight, Check, Minus } from "lucide-react";
 import { AgencyPageHero } from "@/components/AgencyPageHero";
 import CtaSection from "@/components/CtaSection";
 
-const title = "Website Design & Monthly Care Pricing (Fresno & Clovis)";
+const title = "Website Care Plans: $70-$200/mo (Fresno & Clovis)";
 const description =
-  "Straightforward monthly website care plans ($70–$200/mo) for hosting, updates, and ongoing local SEO—plus one-time custom website builds quoted clearly before work starts.";
+  "Monthly hosting, updates and local SEO care plans from $70 to $200 a month, no annual lock-in. New websites are a separate one-time quote.";
 
 export const metadata: Metadata = {
   ...pageSocialMetadata("/pricing", `${title} | Hexacomb`, description),
