@@ -57,7 +57,7 @@ void main() {
  *   A = settledAge    (0..1 how long ink has seated into its DOM shape)
  *
  * Mold texture (uMold, rasterized once from ALL measured live DOM elements):
- *   R = heroBasin     (1.0 inside .premium-hero minus CTA cutout)
+ *   R = heroBasin     (1.0 inside .melt-hero minus CTA cutout)
  *   G = contentShapes (1.0 inside every measured nav link, logo, heading line, copy block, button, control)
  *   B = attractField  (soft blurred gravity-well field pulling flowing ink into every element's exact silhouette)
  *   A = ctaCutout     (1.0 inside the warm-paper primary CTA rectangle)

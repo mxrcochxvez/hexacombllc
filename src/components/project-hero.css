@@ -1,0 +1,121 @@
+.melt-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - 88px);
+  padding: 7rem 1.25rem;
+  overflow: hidden;
+  /* Shows between the pictures and through the clearing behind the copy. */
+  background: linear-gradient(180deg in oklab, #f8f2e4, #f4dfb4 60%, #ecc27c);
+  color: #242723;
+  text-align: center;
+}
+.melt-gallery {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.melt-gallery canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms ease-out;
+  cursor: grab;
+  /* Sideways drags move a row; vertical swipes still scroll the page. */
+  touch-action: pan-y;
+}
+.melt-gallery canvas[data-ready="true"] {
+  opacity: 1;
+}
+.melt-gallery canvas:active {
+  cursor: grabbing;
+}
+.melt-hero-copy {
+  max-width: 100%;
+  pointer-events: none;
+}
+.melt-hero-copy a {
+  pointer-events: auto;
+}
+.premium-home .melt-hero-title {
+  margin: 0 0 1rem;
+  font-family: var(--font-geologica), system-ui, sans-serif;
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.45;
+}
+.premium-home .melt-hero .premium-hero-slogan {
+  margin: 0;
+  font-size: clamp(3rem, 7.2vw, 7rem);
+  line-height: 0.98;
+}
+.melt-hero-lead {
+  margin: 1.4rem 0 1.6rem;
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  line-height: 1.6;
+}
+.melt-hero .premium-actions {
+  justify-content: center;
+  margin: 0;
+}
+.melt-hero-toggle {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #242723;
+  background: #f3f1eb;
+  color: #242723;
+  cursor: pointer;
+}
+.melt-hero-toggle:hover {
+  background: #fffdf8;
+}
+@media (max-width: 800px) {
+  .melt-hero {
+    min-height: calc(100svh - 76px);
+    padding: 8rem 1rem;
+  }
+  .melt-hero-toggle {
+    right: 1rem;
+    bottom: 1rem;
+  }
+}
+/* Phones: compact copy leaves a full row of pictures above and below it. */
+@media (max-width: 699px) {
+  .melt-hero {
+    padding-block: 12.5rem;
+  }
+  .premium-home .melt-hero-title {
+    margin-bottom: 0.6rem;
+    font-size: 0.9rem;
+    text-wrap: balance;
+  }
+  .premium-home .melt-hero .premium-hero-slogan {
+    font-size: clamp(2.6rem, 12.6vw, 4.5rem);
+  }
+  .melt-hero-lead {
+    margin: 0.8rem 0 1rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+  .melt-hero .premium-actions {
+    flex-flow: row wrap;
+    gap: 0.5rem;
+  }
+  .melt-hero :is(.premium-button, .premium-call-button) {
+    min-height: 48px;
+    padding: 0.8rem 0.85rem;
+  }
+  .melt-hero .premium-button svg {
+    display: none;
+  }
+}

@@ -89,7 +89,7 @@ function measureFullPageMetrics(): FullPageIntroMetrics {
 
   // Batch all DOM layout queries together (zero interleaved writes)
   const navEl = document.querySelector(".premium-nav");
-  const heroEl = document.querySelector(".premium-hero");
+  const heroEl = document.querySelector(".melt-hero");
   const logoEl = document.querySelector(".premium-logo");
   const navLinkEls = Array.from(
     document.querySelectorAll(".premium-desktop-nav a:not(.premium-nav-cta)"),
@@ -98,13 +98,13 @@ function measureFullPageMetrics(): FullPageIntroMetrics {
   const mobileMenuEl = document.querySelector(".premium-mobile-nav summary");
   const eyebrowEl = document.querySelector(".premium-hero .premium-eyebrow");
   const titleEl = document.querySelector("#home-title");
-  const leadEl = document.querySelector(".premium-hero .premium-lead");
-  const noteEl = document.querySelector(".premium-hero .premium-hero-note");
-  const ctaEl = document.querySelector(".premium-hero .premium-button");
-  const secLinkEl = document.querySelector(".premium-hero .premium-text-link");
+  const leadEl = document.querySelector(".melt-hero .melt-hero-lead");
+  const noteEl = document.querySelector(".melt-hero .premium-hero-slogan");
+  const ctaEl = document.querySelector(".melt-hero .premium-button");
+  const secLinkEl = document.querySelector(".melt-hero .premium-call-button");
   const creditEl = document.querySelector(".premium-hero .premium-hero-credit");
   const soundEl = document.querySelector(".premium-hero .premium-film-sound");
-  const pauseEl = document.querySelector(".premium-hero .premium-film-control");
+  const pauseEl = document.querySelector(".melt-hero .melt-hero-toggle");
   const auditHeadingEl = document.querySelector("#home-audit-heading");
   const auditBtnEl = document.querySelector(".home-audit-banner .premium-button");
 
@@ -1044,7 +1044,7 @@ export default function HomeIntroCanvas() {
 
     const copyNodes = Array.from(
       document.querySelectorAll<HTMLElement>(
-        ".premium-hero-copy > *, .premium-film-control, .premium-film-sound",
+        ".melt-hero-copy > *, .melt-gallery",
       ),
     );
 

@@ -2,10 +2,10 @@ import "./audit-banner.css";
 import Image from "next/image";
 import Link from "next/link";
 import ArrowIcon from "@/components/ArrowIcon";
-import PremiumHeroVideo from "@/components/PremiumHeroVideo";
-import { heroMedia } from "@/lib/hero-media";
+import ProjectHero from "@/components/ProjectHero";
 import { clientCaseStudies } from "@/lib/cases";
 import ClientTestimonials from "@/components/ClientTestimonials";
+import SearchCrowdSection from "@/components/SearchCrowdSection";
 import AgencyContact from "@/components/AgencyContact";
 import { Suspense } from "react";
 import BlogPreview, { BlogPreviewFallback } from "@/components/BlogPreview";
@@ -60,53 +60,7 @@ const answers = [
 export default function AgencyHome() {
   return (
     <main id="main-content" className="premium-home hobro-page">
-      <section className="premium-hero" aria-labelledby="home-title">
-        <div className="premium-hero-copy premium-shell">
-          <h1 id="home-title" className="premium-hero-title">
-            Website design and local SEO for Clovis and Fresno businesses
-          </h1>
-          <p className="premium-hero-slogan">
-            Outshine the big guys.
-            <br />
-            <em>Stay proudly local.</em>
-          </p>
-          <p className="premium-lead">
-            You know your customers better than any national chain. I build
-            premium websites that show why your business deserves the call,
-            without the big-agency overhead.
-          </p>
-          <p className="premium-hero-note">
-            Custom design, local Google visibility, hosting, and ongoing care.
-            One partner who sticks around as you grow.
-          </p>
-          <div className="premium-actions">
-            <Link className="premium-button" href="#contact" data-track="homepage_hero_quote">
-              Talk about your website <ArrowIcon />
-            </Link>
-            <a
-              className="premium-call-button"
-              href="tel:+15594927402"
-              data-phone-location="hero"
-              data-track="homepage_hero_call"
-            >
-              Call (559) 492-7402
-            </a>
-            <Link className="premium-text-link" href="#work" data-track="homepage_hero_work">
-              See websites I’ve built <ArrowIcon />
-            </Link>
-          </div>
-          <p className="premium-hero-credit">
-            No technical brief needed. Talk directly with Marco Chavez.
-          </p>
-        </div>
-        <PremiumHeroVideo
-          src={heroMedia.src}
-          poster={heroMedia.poster}
-          posterWidth={heroMedia.posterWidth}
-          posterHeight={heroMedia.posterHeight}
-          posterSources={heroMedia.posterSources}
-        />
-      </section>
+      <ProjectHero />
 
       <aside className="home-audit-banner" aria-labelledby="home-audit-heading">
         <div className="premium-shell home-audit-inner">
@@ -179,6 +133,8 @@ export default function AgencyHome() {
           </div>
         </div>
       </section>
+
+      <SearchCrowdSection />
 
       <section
         id="services"

@@ -15,3 +15,9 @@
 
 /images/premium-video-poster.jpg
   Cache-Control: public,max-age=86400
+
+/images/crowd/*
+  Cache-Control: public,max-age=604800
+
+/images/hero-projects/*
+  Cache-Control: public,max-age=604800
